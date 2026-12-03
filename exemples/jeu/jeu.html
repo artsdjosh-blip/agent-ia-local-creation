@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Jeu de plateformes</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #1a1a2e;
+        }
+        canvas {
+            border: 2px solid #4a4a6a;
+            background: linear-gradient(180deg, #0f3460 0%, #16213e 100%);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="game" width="800" height="500"></canvas>
+    <script>
+        // === CONFIGURATION ===
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        const LARGEUR = canvas.width, HAUTEUR = canvas.height;
+        const GRAVITE = 1200, SAUT = -520, VITE = 280;
+        const PJ = { w: 80, h: 40 }, PIECE_R = 15;
+        const DRAP = { w: 30, h: 40 }, SOL_Y = HAUTEUR - 30;
+
+        // === ÉTAT DU JEU ===
+        let score = 0, victoire = false, touches = {};
+        let joueur = { x: 50, y: 0, vx: 0, vy: 0, auSol: false };
+        let plateformes = [], pieces = [], drapeau = {};
+
+        // === INITIALISATION ===
+        function initialiser() {
+            score = 0; victoire = false;
+            joueur.x = 50; joueur.y = SOL_Y - PJ.h; joueur.vx = 0; joueur.vy = 0; joueur.auSol = false;
+            plateformes = [
+                {x:120,y:400,w:130,h:15},{x:300,y:330,w:130,h:15},{x:480,y:260,w:130,h:15},
+                {x:200,y:180,w:130,h:15},{x:500,y:110,w:130,h:15}
+            ];
+            pieces = [{x:185,y:370,prise:false},{x:545,y:230,prise:false},{x:265,y:150,prise:false}];
+            drapeau = {x:650,y:SOL_Y-DRAP.h,w:DRAP.w,h:DRAP.h};
+        }
+
+        // === ENTRÉES CLAVIER ===
+        document.addEventListener("keydown", e => {
+            touches[e.code] = true;
+            if (victoire && e.code === "KeyR") initialiser();
+            if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+        });
+        document.addEventListener("keyup", e => { touches[e.code] = false; });
+
+        // === COLLISIONS ===
+        // Rectangle-rectangle
+        function chevauche(a, b) {
+            return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        }
+        // Rectangle-cercle
+        function toucheCercle(jx, jy, jw, jh, cx, cy, r) {
+            let px = Math.max(jx, Math.min(cx, jx + jw));
+            let py = Math.max(jy, Math.min(cy, jy + jh));
+            return (cx - px) ** 2 + (cy - py) ** 2 < r * r;
+        }
+
+        // === PHYSIQUE ===
+        function mettreAJourPhysique(dt) {
+            if (touches["ArrowLeft"] || touches["KeyA"]) joueur.vx = -VITE;
+            else if (touches["ArrowRight"] || touches["KeyD"]) joueur.vx = VITE;
+            else joueur.vx = 0;
+            if ((touches["ArrowUp"] || touches["Space"] || touches["KeyW"]) && joueur.auSol) {
+                joueur.vy = SAUT; joueur.auSol = false;
+            }
+            joueur.vy += GRAVITE * dt;
+            joueur.x += joueur.vx * dt;
+            joueur.y += joueur.vy * dt;
+            if (joueur.x < 0) joueur.x = 0;
+            if (joueur.x + PJ.w > LARGEUR) joueur.x = LARGEUR - PJ.w;
+            joueur.auSol = false;
+            if (joueur.y + PJ.h >= SOL_Y) {
+                joueur.y = SOL_Y - PJ.h; joueur.vy = 0; joueur.auSol = true;
+            }
+            for (let p of plateformes) {
+                let piedsPrec = joueur.y + PJ.h - joueur.vy * dt;
+                if (joueur.vy >= 0 && piedsPrec <= p.y + 2 && joueur.y + PJ.h >= p.y &&
+                    joueur.x + PJ.w > p.x && joueur.x < p.x + p.w) {
+                    joueur.y = p.y - PJ.h; joueur.vy = 0; joueur.auSol = true;
+                }
+            }
+            if (joueur.y + PJ.h > HAUTEUR + 50) {
+                joueur.x = 50; joueur.y = 0; joueur.vy = 0;
+            }
+        }
+
+        // === COLLISIONS SPÉCIALES ===
+        function verifierCollisions() {
+            for (let p of pieces) {
+                if (!p.prise && toucheCercle(joueur.x, joueur.y, PJ.w, PJ.h, p.x, p.y, PIECE_R)) {
+                    p.prise = true; score++;
+                }
+            }
+            if (chevauche(joueur, drapeau) && score >= 3) victoire = true;
+        }
+
+        // === RENDU ===
+        function dessiner() {
+            ctx.clearRect(0, 0, LARGEUR, HAUTEUR);
+            ctx.fillStyle = "#2d6a4f"; ctx.fillRect(0, SOL_Y, LARGEUR, HAUTEUR - SOL_Y);
+            ctx.strokeStyle = "#40916c"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, SOL_Y); ctx.lineTo(LARGEUR, SOL_Y); ctx.stroke();
+            for (let p of plateformes) {
+                ctx.fillStyle = "#5c677d"; ctx.fillRect(p.x, p.y, p.w, p.h);
+                ctx.fillStyle = "#7b8794"; ctx.fillRect(p.x, p.y, p.w, 4);
+                ctx.strokeStyle = "#4a5568"; ctx.lineWidth = 1; ctx.strokeRect(p.x, p.y, p.w, p.h);
+            }
+            for (let p of pieces) {
+                if (!p.prise) {
+                    ctx.beginPath(); ctx.arc(p.x+2, p.y+2, PIECE_R, 0, Math.PI*2);
+                    ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fill();
+                    ctx.beginPath(); ctx.arc(p.x, p.y, PIECE_R, 0, Math.PI*2);
+                    ctx.fillStyle = "#ffd700"; ctx.fill();
+                    ctx.strokeStyle = "#daa520"; ctx.lineWidth = 2; ctx.stroke();
+                    ctx.beginPath(); ctx.arc(p.x-4, p.y-4, 4, 0, Math.PI*2);
+                    ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.fill();
+                }
+            }
+            ctx.fillStyle = "#8b4513"; ctx.fillRect(drapeau.x-3, drapeau.y, 3, drapeau.h);
+            ctx.fillStyle = "#00c853"; ctx.fillRect(drapeau.x, drapeau.y, drapeau.w, drapeau.h);
+            ctx.strokeStyle = "#009624"; ctx.lineWidth = 1; ctx.strokeRect(drapeau.x, drapeau.y, drapeau.w, drapeau.h);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 20px Arial";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("★", drapeau.x + drapeau.w/2, drapeau.y + drapeau.h/2);
+            ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(joueur.x+3, joueur.y+3, PJ.w, PJ.h);
+            ctx.fillStyle = "#2196f3"; ctx.fillRect(joueur.x, joueur.y, PJ.w, PJ.h);
+            ctx.strokeStyle = "#1565c0"; ctx.lineWidth = 2; ctx.strokeRect(joueur.x, joueur.y, PJ.w, PJ.h);
+            ctx.fillStyle = "rgba(255,255,255,0.2)";
+            ctx.fillRect(joueur.x+5, joueur.y+3, PJ.w-15, 8);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 22px Arial";
+            ctx.textAlign = "left"; ctx.textBaseline = "top";
+            ctx.fillText("Pièces : " + score + " / 3", 15, 15);
+            ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.font = "13px Arial";
+            ctx.textAlign = "right";
+            ctx.fillText("← → déplacer | ↑ / Espace sauter | R recommencer", LARGEUR-15, HAUTEUR-12);
+            if (victoire) {
+                ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(0, 0, LARGEUR, HAUTEUR);
+                ctx.fillStyle = "#ffd700"; ctx.font = "bold 48px Arial";
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText("🎉 VICTOIRE ! 🎉", LARGEUR/2, HAUTEUR/2-30);
+                ctx.fillStyle = "#fff"; ctx.font = "24px Arial";
+                ctx.fillText("Tu as ramassé toutes les pièces et atteint le drapeau !", LARGEUR/2, HAUTEUR/2+20);
+                ctx.fillStyle = "#4caf50"; ctx.font = "20px Arial";
+                ctx.fillText("Appuie sur R pour recommencer", LARGEUR/2, HAUTEUR/2+60);
+            }
+        }
+
+        // === BOUCLE DE JEU ===
+        let dernierTemps = 0;
+        function boucleJeu(temps) {
+            let dt = (temps - dernierTemps) / 1000; dernierTemps = temps;
+            if (dt > 0.1) dt = 0.016;
+            mettreAJourPhysique(dt);
+            verifierCollisions();
+            dessiner();
+            requestAnimationFrame(boucleJeu);
+        }
+
+        initialiser();
+        requestAnimationFrame(boucleJeu);
+    </script>
+</body>
+</html>

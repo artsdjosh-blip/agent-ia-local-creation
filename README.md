@@ -123,7 +123,7 @@ scripts/      lancement, contrôle, profils, panneau (PowerShell)
   config.ps1      chemins + réglages par profil (tout est paramétré)
   souls/          copies des fiches prêtes à installer
 panneau/      images de fond et musique du panneau (crédits plus bas)
-exemples/     la démonstration (univers fictif, rapport du correcteur, versions du texte)
+exemples/     deux démonstrations : un texte corrigé en trois passes, et un jeu de plateformes jouable
 docs/         architecture, protocole pour un nouveau modèle, accès distant, pourquoi 32 Go
 ```
 
@@ -167,4 +167,5 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
 

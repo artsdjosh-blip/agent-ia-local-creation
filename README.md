@@ -1,12 +1,23 @@
-# Un agent IA local pour un projet créatif : Convergence
+# Un agent IA local pour la création : écriture, vidéo, jeu
 
-Un assistant qui travaille **100 % sur mon PC**, sans cloud, sur un projet de fiction transmédia
-appelé **Convergence** (BD 3D, série animée, albums, jeu de société, jeu vidéo).
+Un assistant qui travaille **100 % sur mon PC**, sans cloud, pour trois usages concrets :
+**l'aide à la rédaction**, **la préparation de vidéos YouTube** et **la fabrication de jeux vidéo**.
 Ce dépôt contient le fonctionnement réel : scripts, identités des agents, mesures, et les leçons
 apprises en le construisant. Rien n'est inventé : tout ce qui est écrit ici a été exécuté sur la machine.
 
 > Créateur solo, débutant en tout. Ce n'est pas un projet d'entreprise — c'est un agent que j'utilise
 > tous les jours, avec ses limites mesurées.
+
+## Trois usages, une seule machine
+
+| Usage | Ce que l'agent fait | Ce qui existe déjà |
+|---|---|---|
+| **Aide à la rédaction** | premiers jets, réécritures, contrôle de cohérence sur de très longs textes, correction de continuité | 10 épisodes écrits et corrigés en trois passes (22 → 2 → 1 problème) |
+| **Chaîne YouTube** | idées, accroches, scénarios, descriptions, titres, plan de montage | les fiches de rôle sont écrites ; les démonstrations sont dans `exemples/` |
+| **Jeu vidéo** | prototypes jouables, règles, équilibrage, scripts de gameplay | démonstration en cours : un petit jeu de plateformes généré et testé |
+
+Le point commun : dans les trois cas, il faut **lire beaucoup de texte et s'en souvenir**. C'est exactement
+ce qu'un modèle local avec un très long contexte sait faire — et ce qui justifie le matériel décrit plus bas.
 
 ## Le problème
 
@@ -25,6 +36,7 @@ et à quelle vitesse ? »**. Tout le reste en découle.
 |---|---|
 | Inférence | llama.cpp (CUDA 13.5), un Qwen3.6-35B MoE quantisé Q4 sur 24 Go de VRAM (2 cartes) |
 | Agents | Hermes Agent, **11 profils** (code, écriture, lore, correction, musique, Blender…), chacun avec son `SOUL.md` |
+| **Pilotage** | **Timon**, l'atelier d'agents graphique : Kanban, missions, rôles, modèles par agent — voir la section dédiée plus bas |
 | Mémoire | plugin hwiki sur un vault Obsidian local : recherche, sans recharger tout le lore |
 | Contrôle | panneau web : démarrer/arrêter/changer de modèle à distance, sans ouvrir de session |
 | Accès distant | Tailscale + SSH par clé + réveil du PC (Wake-on-LAN) depuis l'iPhone |
@@ -83,6 +95,24 @@ La RTX 5080 (16 Go) est prise par les rendus Blender. Avec une R9700 32 Go, le m
 sur une carte, sans déporter d'experts en RAM, et les deux cartes peuvent travailler en même temps.
 L'alimentation 1000 W suffit déjà. Détails : `docs/pourquoi-32-go.md`.
 
+## Le pilotage : Timon
+
+Toute la partie « agents » a longtemps été pilotée au terminal, profil par profil. Depuis que j'utilise
+**[Timon](https://timon-ai.com/)**, c'est une **application graphique** qui orchestre tout :
+
+- un **Kanban** où l'orchestrateur découpe un brief en tâches, avec agent, priorité et dépendances ;
+- des **agents** qu'on voit travailler (qui réfléchit, depuis combien de temps, sur quelle tâche) ;
+- un **modèle par rôle** (un écrivain, un relecteur, un codeur — chacun avec son modèle) ;
+- l'**historique des missions** et les **rapports de vérification** ;
+- et surtout : c'est **accessible depuis mon MacBook**, sans tunnel SSH ni terminal.
+
+Ce que ça change concrètement : avant, je lançais un profil à la main et je devais surveiller le terminal ;
+maintenant je regarde un tableau, je vois ce qui bloque, et je peux intervenir d'un clic. La même machine,
+mais un poste de travail au lieu d'un clavier.
+
+Timon est open source (AGPL-3.0) : <https://github.com/ai-timon/timon> — créé par **Romain Galvez**.
+Le mérite de cette interface lui revient entièrement ; ce dépôt ne fait que raconter comment je l'utilise.
+
 ## Contenu du dépôt
 
 ```
@@ -124,6 +154,8 @@ Rien n'est fait maison côté inférence : tout le mérite revient aux projets l
 
 - **llama.cpp** — le moteur d'inférence local, avec son mode routeur multi-modèles :
   <https://github.com/ggml-org/llama.cpp>
+- **[Timon](https://timon-ai.com/)** — l'atelier d'agents graphique (Kanban, missions, rôles, modèles) :
+  <https://github.com/ai-timon/timon> — créé par **Romain Galvez**.
 - **Hermes Agent** — le harnais d'agents, les profils et les `SOUL.md` : voir la documentation du projet.
 - **Obsidian** — le vault local qui sert de mémoire partagée.
 - **Tailscale** — l'accès distant privé entre le PC, le MacBook et l'iPhone.

@@ -114,7 +114,7 @@ function basculerSon(){if(audio.paused){audio.play().then(maj);}else{audio.pause
 "@
 
 $PageLogin = @"
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Convergence</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Atelier</title>
 $StyleCommun
 </head>
 <body>
@@ -122,7 +122,7 @@ $StyleCommun
   <source media="(orientation: portrait)" srcset="/fond-portrait">
   <img id="fond" src="/fond" alt="">
 </picture>
-<div class="titre">Convergence</div>
+<div class="titre">Atelier</div>
 <button class="son" id="btnSon" onclick="basculerSon()" style="position:absolute;top:16px;right:16px">Son : On</button>
 <form method="post" action="/action">
 <input name="code" type="password" autofocus placeholder="Code" style="margin-bottom:14px">
@@ -143,7 +143,7 @@ foreach ($p in $Profils) {
 }
 
 $PageMenu = @"
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Convergence - Panneau IA</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Atelier - Panneau IA</title>
 $StyleCommun
 </head>
 <body>
@@ -151,7 +151,7 @@ $StyleCommun
   <source media="(orientation: portrait)" srcset="/fond-portrait">
   <img id="fond" src="/fond" alt="">
 </picture>
-<div class="titre">Convergence</div>
+<div class="titre">Atelier</div>
 <div class="sous">Panneau de commande</div>
 <button class="son" id="btnSon" onclick="basculerSon()" style="position:absolute;top:16px;right:16px">Son : Off</button>
 <form method="post" action="/action"><input type="hidden" name="action" value="start"><button class="green" type="submit">D&eacute;marrer (&eacute;criture 128k)</button></form>

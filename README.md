@@ -118,6 +118,18 @@ Les médias (`panneau/`) viennent d'ailleurs que de l'IA :
   uniquement comme décor du panneau (aucun lien avec le projet lui-même).
 - `melodigne-cheat-code-310003.mp3` : musique d'ambiance Pixabay (licence Pixabay, utilisation libre).
 
+## Sur les épaules de quels outils
+
+Rien n'est fait maison côté inférence : tout le mérite revient aux projets libres qui rendent cela possible.
+
+- **llama.cpp** — le moteur d'inférence local, avec son mode routeur multi-modèles :
+  <https://github.com/ggml-org/llama.cpp>
+- **Hermes Agent** — le harnais d'agents, les profils et les `SOUL.md` : voir la documentation du projet.
+- **Obsidian** — le vault local qui sert de mémoire partagée.
+- **Tailscale** — l'accès distant privé entre le PC, le MacBook et l'iPhone.
+
+Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, avec ces outils.
+
 ## Ce que ce dépôt n'a pas
 
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,

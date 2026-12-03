@@ -44,6 +44,12 @@ Une cohérence de lore sur plusieurs saisons demande de relire de très longs te
 suivre plusieurs intrigues de front, et les pouvoirs que les personnages acquièrent au fil des épisodes,
 au bon moment et dans le bon ordre : un pouvoir utilisé trop tôt ou un objet qui réapparaît après avoir
 été perdu casse l'histoire pour un lecteur attentif.
+
+Le vrai coût n'est pas d'écrire une scène : c'est de **modifier l'existant**. Ajouter un lieu, changer
+un événement passé, c'est retrouver toutes les scènes qui le mentionnent, vérifier ce que la modification
+casse, réécrire les passages concernés, puis **refaire les liens entre eux**. À la main, sur des dizaines
+d'épisodes, c'est des semaines — et c'est pour cette raison que j'ai abandonné mes textes plus jeune.
+
 Un assistant en ligne coûte cher, ne connaît pas mon univers, et envoie mes écrits sur des serveurs.
 Un modèle local résout ces trois points — à condition de lui donner **assez de contexte**.
 La vraie question n'est donc pas « quel modèle ? » mais **« combien de tokens peut-il lire d'un coup,

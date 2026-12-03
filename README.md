@@ -59,7 +59,7 @@ et à quelle vitesse ? »**. Tout le reste en découle.
 
 | Brique | Réalisation |
 |---|---|
-| Inférence | llama.cpp (CUDA 13.5), un Qwen3.6-35B MoE quantisé Q4 sur 24 Go de VRAM (2 cartes) |
+| Inférence | llama.cpp (CUDA 13.5) en **mode routeur multi-modèles** (fonction de llama.cpp ; les 12 presets et les réglages sont de mon travail), un Qwen3.6-35B MoE quantisé Q4 sur 24 Go de VRAM (2 cartes) |
 | Agents | Hermes Agent, **11 profils** (code, écriture, lore, correction, musique, Blender…), chacun avec son `SOUL.md` |
 | **Pilotage** | **Timon**, l'atelier d'agents graphique : Kanban, missions, rôles, modèles par agent — voir la section dédiée plus bas |
 | Mémoire | plugin hwiki sur un vault Obsidian local : recherche, sans recharger tout le lore |
@@ -173,6 +173,21 @@ Les médias (`panneau/`) viennent d'ailleurs que de l'IA :
   uniquement comme décor du panneau (aucun lien avec le projet lui-même).
 - `melodigne-cheat-code-310003.mp3` : musique d'ambiance Pixabay (licence Pixabay, utilisation libre).
 
+
+## Ce qui reste à prouver (et que je ne prétends pas)
+
+Un dossier honnête dit aussi ce qu'il ne sait pas encore. Voici ce qui est **affirmé sans preuve dans ce dépôt** :
+
+| Affirmation | Statut |
+|---|---|
+| Les gains de la carte 32 Go | **attendus, pas mesurés** — je n'ai pas la carte |
+| Réveil du PC par Wake-on-LAN | décrit, pas capturé ici |
+| Indexation de la mémoire hwiki | utilisée au quotidien, mais sa configuration n'est pas dans ce dépôt |
+| Le garde-fou de modèle | c'est une **consigne** dans les fiches de rôle, pas un mécanisme de code |
+| « sans intervention humaine » | vrai, mais prouvé par des captures et des rapports d'agents, pas par un enregistrement continu indépendant |
+| L'orchestrateur | fiable sur les briefs courts (4 tâches), instable sur les longs (6 tâches) — documenté dans ce dépôt |
+
+Je préfère un dépôt qui dit ce qu'il ne sait pas encore qu'un dépôt qui promet tout.
 ## Sur les épaules de quels outils
 
 Rien n'est fait maison côté inférence : tout le mérite revient aux projets libres qui rendent cela possible.
@@ -192,6 +207,7 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
 
 
 

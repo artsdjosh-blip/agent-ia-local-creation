@@ -1,0 +1,125 @@
+# Un agent IA local pour un projet créatif : Convergence
+
+Un assistant qui travaille **100 % sur mon PC**, sans cloud, sur un projet de fiction transmédia
+appelé **Convergence** (BD 3D, série animée, albums, jeu de société, jeu vidéo).
+Ce dépôt contient le fonctionnement réel : scripts, identités des agents, mesures, et les leçons
+apprises en le construisant. Rien n'est inventé : tout ce qui est écrit ici a été exécuté sur la machine.
+
+> Créateur solo, débutant en tout. Ce n'est pas un projet d'entreprise — c'est un agent que j'utilise
+> tous les jours, avec ses limites mesurées.
+
+## Le problème
+
+Une cohérence de lore sur plusieurs saisons demande de relire de très longs textes. Il faut aussi
+suivre plusieurs intrigues de front, et les pouvoirs que les personnages acquièrent au fil des épisodes,
+au bon moment et dans le bon ordre : un pouvoir utilisé trop tôt ou un objet qui réapparaît après avoir
+été perdu casse l'histoire pour un lecteur attentif.
+Un assistant en ligne coûte cher, ne connaît pas mon univers, et envoie mes écrits sur des serveurs.
+Un modèle local résout ces trois points — à condition de lui donner **assez de contexte**.
+La vraie question n'est donc pas « quel modèle ? » mais **« combien de tokens peut-il lire d'un coup,
+et à quelle vitesse ? »**. Tout le reste en découle.
+
+## Ce qui tourne aujourd'hui
+
+| Brique | Réalisation |
+|---|---|
+| Inférence | llama.cpp (CUDA 13.5), un Qwen3.6-35B MoE quantisé Q4 sur 24 Go de VRAM (2 cartes) |
+| Agents | Hermes Agent, **11 profils** (code, écriture, lore, correction, musique, Blender…), chacun avec son `SOUL.md` |
+| Mémoire | plugin hwiki sur un vault Obsidian local : recherche, sans recharger tout le lore |
+| Contrôle | panneau web : démarrer/arrêter/changer de modèle à distance, sans ouvrir de session |
+| Accès distant | Tailscale + SSH par clé + réveil du PC (Wake-on-LAN) depuis l'iPhone |
+| Reprise | les services se relancent seuls après démarrage et après réveil de veille |
+
+## Les mesures (le cœur du sujet)
+
+Voici pourquoi ce système a un intérêt, et où il coince. Plus les mesures détaillées dans `mesures/`.
+
+| Contexte | Réglage | Vitesse | VRAM |
+|---|---|---|---|
+| 8k | plein, sur la carte | 153 tok/s | 21,4 Go |
+| 64k | cache KV q8_0 | 148 tok/s | 22,5 Go |
+| 128k | + 4 couches d'experts en RAM | 95 tok/s | 21,3 Go |
+| 256k | + 26 couches en RAM, petit lot | **33 tok/s** | 12,7 Go |
+
+**Test de rappel** : un détail placé au milieu d'un texte est retrouvé jusqu'à **231 041 tokens**.
+Cache de prompt : lire 231k tokens prend ~12 min la première fois, puis chaque question répond en **~1,4 s**.
+
+**Enseignement** : à 24 Go, le contexte maximal est **possible mais lent** — on paie la RAM système.
+C'est précisément ce qui motive une carte de 32 Go (voir `docs/pourquoi-32-go.md`).
+
+## Les idées qui font la différence
+
+**Le garde-fou de modèle.** Un seul serveur tourne à la fois, donc un seul modèle pour tous les profils.
+Le risque réel : travailler sur le mauvais modèle sans s'en apercevoir. Chaque `SOUL.md` impose un
+`curl` sur `/v1/models` au début de chaque tâche : l'agent compare le fichier chargé à son modèle attendu,
+et **s'arrête** s'il ne correspond pas. Une contrainte matérielle transformée en règle de sécurité.
+
+**Une identité par rôle, pas un prompt fourre-tout.** 11 fiches `SOUL.md` (rôles, ton, interdits propres à
+chaque métier, procédure quand l'agent n'est pas sûr). Les mêmes modèles servent des tâches très différentes,
+avec des règles claires pour chacune.
+
+**La mémoire partagée.** Un plugin d'indexation (hwiki) permet à plusieurs profils de chercher dans le même
+vault Obsidian, avec une écriture confinée à un dossier de mémoire par profil : l'un ne salit pas le canon de l'autre.
+
+## Démonstration : une boucle de travail réelle
+
+Sur un univers fictif, les profils ont écrit 10 épisodes (créatif → sombre → finition). Le correcteur a trouvé
+**22 problèmes**, dont 7 bloquants : un fil narratif coupé deux épisodes trop tôt, des pouvoirs utilisés avant
+d'être acquis, la règle « une fois par saison » enfreinte. Après ses corrections, au second passage il en trouvait **2**,
+puis **1** oubli mineur. C'est le travail d'un réviseur, exécuté par l'agent en quelques minutes.
+Tout est dans `exemples/demo/`.
+
+## À propos des profils `sombre` et `creatif`
+
+Le projet est une fiction adulte (horreur, tension psychologique). Les modèles généralistes refusent ou
+tiennent à distance certains registres, ce qui coupe l'écriture. Le profil `sombre` utilise donc un modèle
+« abliterated » (refus retirés), **strictement pour la fiction**. Le `SOUL.md` de ce profil garde des
+interdits explicites : pas de contenu sexuel impliquant des mineurs, pas de méthode réelle de nuisance
+applicable hors fiction. Un modèle non filtré ne sert à rien sans un cadre ; le cadre, ici, c'est la fiche de rôle.
+
+## Pourquoi une carte de 32 Go
+
+La RTX 5080 (16 Go) est prise par les rendus Blender. Avec une R9700 32 Go, le modèle tient **entièrement**
+sur une carte, sans déporter d'experts en RAM, et les deux cartes peuvent travailler en même temps.
+L'alimentation 1000 W suffit déjà. Détails : `docs/pourquoi-32-go.md`.
+
+## Contenu du dépôt
+
+```
+README.md
+mesures/      mesures de contexte, vitesse, VRAM, rappel longue distance
+profils/      les 11 fiches SOUL.md (identités d'agents)
+scripts/      lancement, contrôle, profils, panneau (PowerShell)
+  config.ps1      chemins + réglages par profil (tout est paramétré)
+  souls/          copies des fiches prêtes à installer
+panneau/      images de fond et musique du panneau (crédits plus bas)
+exemples/     la démonstration (univers fictif, rapport du correcteur, versions du texte)
+docs/         architecture, protocole pour un nouveau modèle, accès distant, pourquoi 32 Go
+```
+
+## Réutiliser
+
+1. Installer llama.cpp (build CUDA compatible avec la carte) et Hermes Agent.
+2. Télécharger un modèle GGUF (voir `docs/protocole-nouveau-modele.md` pour le choix).
+3. Adapter `scripts/config.ps1` (chemins, modèles). Aucun secret n'y figure.
+4. `scripts/creer-profils.ps1` puis `scripts/installer-souls.ps1`, puis `scripts/lancer-profil.ps1 -Profil <nom>`.
+
+## Le panneau sur le téléphone
+
+Le panneau (`scripts/panneau-serveur.ps1`) est une petite page web servie par PowerShell : elle
+démarre, arrête ou met en veille le serveur, et change de modèle sans ouvrir de session. Ils sont faits
+pour être utilisés depuis un iPhone ou un MacBook via un VPN privé (Tailscale). Il ne contient aucun
+code d'accès : il le lit depuis `PANNEAU_CODE` ou un fichier local ignoré par git, et garde la
+session par cookie.
+
+Les médias (`panneau/`) viennent d'ailleurs que de l'IA :
+
+- `cyberpunk-fond-portrait.jpg` et `cyberpunk-fond-paysage.jpg` : images générées par IA, utilisées
+  uniquement comme décor du panneau (aucun lien avec le projet lui-même).
+- `melodigne-cheat-code-310003.mp3` : musique d'ambiance Pixabay (licence Pixabay, utilisation libre).
+
+## Ce que ce dépôt n'a pas
+
+Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
+aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
+une variable d'environnement, jamais depuis le dépôt.

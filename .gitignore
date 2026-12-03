@@ -1,0 +1,18 @@
+# Fichier de code d'acces du panneau (ne jamais versionner)
+panneau-code.txt
+**/panneau-code.txt
+
+# Configuration locale avec chemins personnels
+scripts/config.local.ps1
+
+# Logs
+*.log
+
+# Fond d'ecran / audio local du panneau
+*.mp4
+*.gif
+# (les medias de panneau/ sont versionnes exprès : voir README, section credits)
+
+# Sauvegardes de SOUL
+*.avant
+*.avant-*

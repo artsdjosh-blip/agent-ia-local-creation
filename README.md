@@ -8,6 +8,25 @@ apprises en le construisant. Rien n'est inventé : tout ce qui est écrit ici a 
 > Créateur solo, débutant en tout. Ce n'est pas un projet d'entreprise — c'est un agent que j'utilise
 > tous les jours, avec ses limites mesurées.
 
+## Pourquoi ce projet
+
+L'idée d'une longue histoire à raconter existe depuis très longtemps. Pendant des années, elle n'a vécu
+que dans ma tête : je la modifiais sans cesse, je la faisais évoluer. J'ai essayé de l'écrire plusieurs
+fois — et j'ai jeté mes textes, parce que je les croyais irréalisables seul : une histoire de cette
+taille demande des dessins, des voix, de la musique, un jeu, du temps, et je n'avais ni budget ni équipe.
+
+Des années plus tard, j'ai investi mes économies dans un PC pour construire l'environnement qui me
+permette enfin de la réaliser. Pas de budget pour des outils payants : la seule voie était le **local**,
+avec des modèles qui tournent sur ma propre machine et rien qui parte sur des serveurs.
+
+J'ai commencé avec Hermes, enchaîné les péripéties, appris le système brique par brique. Puis j'ai
+découvert **Timon**, qui a rendu l'ensemble agréable à piloter — et j'ai redéveloppé le projet pour
+montrer l'évolution, erreurs comprises. Ce dépôt, c'est cet écosystème, tel qu'il fonctionne aujourd'hui.
+
+Mon but n'est pas de le garder pour moi : quand il sera stable, je veux **le mettre à disposition
+gratuitement**, pour que d'autres puissent reprendre l'assemblage et ne pas repartir de zéro.
+
+
 ## Trois usages, une seule machine
 
 | Usage | Ce que l'agent fait | Ce qui existe déjà |

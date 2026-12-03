@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Shoot 'em up — Démo Convergence</title>
+<style>
+  body { margin: 0; background: #000; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+  canvas { border: 2px solid #333; display: block; }
+</style>
+</head>
+<body>
+<canvas id="game" width="480" height="640"></canvas>
+<script>
+// ============================================================
+// SHOOT 'EM UP — Convergence
+// Canvas 2D, un seul fichier, zéro dépendance externe.
+// Contrôles : Flèches (déplacement), Espace (tir), R (recommencer).
+// Score, 3 vies, vagues d'ennemis, game over.
+// ============================================================
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+// --- ÉTAT DU JEU ---
+let etat = 'titre'; // 'titre' | 'jeu' | 'gameover'
+let score = 0;
+let vies = 3;
+let vague = 1;
+let frame = 0;
+
+// --- JOUEUR ---
+const joueur = {
+  x: W / 2,
+  y: H - 60,
+  w: 30,
+  h: 30,
+  vitesse: 5,
+  cooldown: 0
+};
+
+// --- TABLEAUX D'ENTITÉS ---
+let balles = [];
+let ennemis = [];
+let particules = [];
+
+// --- ÉTOILES (arrière-plan) ---
+const etoiles = [];
+for (let i = 0; i < 80; i++) {
+  etoiles.push({ x: Math.random() * W, y: Math.random() * H, v: 0.5 + Math.random() * 1.5, s: 0.5 + Math.random() });
+}
+
+// --- ENTRÉES CLAVIER ---
+const touches = {};
+document.addEventListener('keydown', e => {
+  touches[e.code] = true;
+  // Empêche le scroll avec les flèches et Espace
+  if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) {
+    e.preventDefault();
+  }
+  // R pour recommencer, à tout moment
+  if (e.code === 'KeyR') {
+    reinitialiser();
+  }
+  // Espace pour quitter l'écran titre
+  if (e.code === 'Space' && etat === 'titre') {
+    etat = 'jeu';
+    spawnVague();
+  }
+});
+document.addEventListener('keyup', e => {
+  touches[e.code] = false;
+});
+
+// ============================================================
+// FONCTIONS UTILITAIRES
+// ============================================================
+
+// Vérifie si deux rectangles se chevauchent (collision AABB)
+function collision(a, b) {
+  return a.x - a.w / 2 < b.x + b.w / 2 &&
+         a.x + a.w / 2 > b.x - b.w / 2 &&
+         a.y - a.h / 2 < b.y + b.h / 2 &&
+         a.y + a.h / 2 > b.y - b.h / 2;
+}
+
+// Crée une explosion de particules
+function exploser(x, y, couleur, nombre) {
+  for (let i = 0; i < nombre; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const vitesse = 1 + Math.random() * 3;
+    particules.push({
+      x, y,
+      vx: Math.cos(angle) * vitesse,
+      vy: Math.sin(angle) * vitesse,
+      vie: 20 + Math.random() * 15,
+      maxVie: 20 + Math.random() * 15,
+      couleur,
+      taille: 1 + Math.random() * 3
+    });
+  }
+}
+
+// ============================================================
+// REINITIALISATION COMPLÈTE
+// ============================================================
+function reinitialiser() {
+  etat = 'titre';
+  score = 0;
+  vies = 3;
+  vague = 1;
+  frame = 0;
+  joueur.x = W / 2;
+  joueur.y = H - 60;
+  joueur.cooldown = 0;
+  balles = [];
+  ennemis = [];
+  particules = [];
+}
+
+// ============================================================
+// SPAWN D'ENNEMIS
+// ============================================================
+function spawnVague() {
+  const nombre = 3 + vague * 2; // chaque vague ajoute des ennemis
+  for (let i = 0; i < nombre; i++) {
+    ennemis.push({
+      x: 30 + Math.random() * (W - 60),
+      y: -20 - i * 40, // décalage vertical pour arriver en cascade
+      w: 24,
+      h: 24,
+      vitesseX: (Math.random() - 0.5) * 2,
+      vitesseY: 1 + Math.random() * 1.5 + vague * 0.2,
+      vie: 1 + Math.floor(vague / 3) // plus de vie tous les 3 vagues
+    });
+  }
+}
+
+// ============================================================
+// MISE À JOUR
+// ============================================================
+function mettreAJour() {
+  // -- Déplacement du joueur --
+  if (touches['ArrowLeft']) joueur.x -= joueur.vitesse;
+  if (touches['ArrowRight']) joueur.x += joueur.vitesse;
+  if (touches['ArrowUp']) joueur.y -= joueur.vitesse;
+  if (touches['ArrowDown']) joueur.y += joueur.vitesse;
+
+  // Limite du joueur dans le canvas
+  joueur.x = Math.max(joueur.w / 2, Math.min(W - joueur.w / 2, joueur.x));
+  joueur.y = Math.max(joueur.h / 2, Math.min(H - joueur.h / 2, joueur.y));
+
+  // -- Tir du joueur --
+  if (joueur.cooldown > 0) joueur.cooldown--;
+  if (touches['Space'] && joueur.cooldown <= 0) {
+    balles.push({ x: joueur.x, y: joueur.y - joueur.h / 2, w: 4, h: 10, vitesse: 8 });
+    joueur.cooldown = 12; // une balle toutes les 12 frames (~0.2s)
+  }
+
+  // -- Déplacement des balles --
+  for (let i = balles.length - 1; i >= 0; i--) {
+    balles[i].y -= balles[i].vitesse;
+    if (balles[i].y < -10) balles.splice(i, 1);
+  }
+
+  // -- Déplacement des ennemis --
+  for (let i = ennemis.length - 1; i >= 0; i--) {
+    const e = ennemis[i];
+    e.x += e.vitesseX;
+    e.y += e.vitesseY;
+    // Rebond sur les murs
+    if (e.x < e.w / 2 || e.x > W - e.w / 2) e.vitesseX *= -1;
+
+    // Ennemi hors écran par le bas : disparaît sans pénalité
+    if (e.y > H + 30) {
+      ennemis.splice(i, 1);
+      continue;
+    }
+
+    // Collision balle → ennemi
+    for (let j = balles.length - 1; j >= 0; j--) {
+      if (collision(balles[j], e)) {
+        e.vie--;
+        balles.splice(j, 1);
+        exploser(e.x, e.y, '#ff0', 5);
+        if (e.vie <= 0) {
+          exploser(e.x, e.y, '#f80', 15);
+          score += 10 * vague;
+          ennemis.splice(i, 1);
+        }
+        break;
+      }
+    }
+
+    // Collision joueur → ennemi
+    if (collision(joueur, e)) {
+      exploser(e.x, e.y, '#f00', 20);
+      ennemis.splice(i, 1);
+      vies--;
+      if (vies <= 0) { etat = 'gameover'; return; }
+    }
+  }
+
+  // -- Particules --
+  for (let i = particules.length - 1; i >= 0; i--) {
+    const p = particules[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.96; // friction
+    p.vy *= 0.96;
+    p.vie--;
+    if (p.vie <= 0) particules.splice(i, 1);
+  }
+
+  // -- Nouvelles vagues --
+  if (ennemis.length === 0) {
+    vague++;
+    spawnVague();
+  }
+
+  // -- Étoiles --
+  for (const e of etoiles) {
+    e.y += e.v;
+    if (e.y > H) { e.y = 0; e.x = Math.random() * W; }
+  }
+}
+
+// ============================================================
+// DESSIN
+// ============================================================
+function dessinerJoueur() {
+  // Flamme du réacteur
+  ctx.fillStyle = frame % 6 < 3 ? '#ff6600' : '#ffaa00';
+  ctx.beginPath();
+  ctx.moveTo(joueur.x - 5, joueur.y + joueur.h / 2 - 2);
+  ctx.lineTo(joueur.x, joueur.y + joueur.h / 2 + 8 + Math.random() * 5);
+  ctx.lineTo(joueur.x + 5, joueur.y + joueur.h / 2 - 2);
+  ctx.fill();
+
+  // Corps principal (triangle bleu)
+  ctx.fillStyle = '#00ccff';
+  ctx.beginPath();
+  ctx.moveTo(joueur.x, joueur.y - joueur.h / 2);
+  ctx.lineTo(joueur.x - joueur.w / 2, joueur.y + joueur.h / 2);
+  ctx.lineTo(joueur.x + joueur.w / 2, joueur.y + joueur.h / 2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cockpit
+  ctx.fillStyle = '#88eeff';
+  ctx.beginPath();
+  ctx.arc(joueur.x, joueur.y - 2, 5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function dessinerEnnemi(e) {
+  ctx.fillStyle = '#ff4455';
+  ctx.beginPath();
+  ctx.moveTo(e.x, e.y - e.h / 2);
+  ctx.lineTo(e.x + e.w / 2, e.y);
+  ctx.lineTo(e.x, e.y + e.h / 2);
+  ctx.lineTo(e.x - e.w / 2, e.y);
+  ctx.closePath();
+  ctx.fill();
+
+  // Centre
+  ctx.fillStyle = '#aa2233';
+  ctx.beginPath();
+  ctx.arc(e.x, e.y, 5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function dessinerUI() {
+  ctx.fillStyle = '#fff';
+  ctx.font = '16px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('Score : ' + score, 10, 25);
+  ctx.fillText('Vague : ' + vague, 10, 47);
+
+  // Vies (petits triangles bleus)
+  for (let i = 0; i < vies; i++) {
+    ctx.fillStyle = '#4af';
+    ctx.beginPath();
+    const lx = W - 30 - i * 25;
+    const ly = 20;
+    ctx.moveTo(lx, ly - 8);
+    ctx.lineTo(lx - 7, ly + 6);
+    ctx.lineTo(lx + 7, ly + 6);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function dessinerEcranTitre() {
+  // Étoiles en arrière-plan
+  for (const e of etoiles) {
+    ctx.fillStyle = `rgba(255,255,255,${0.3 + e.s * 0.5})`;
+    ctx.fillRect(e.x, e.y, e.s * 1.5, e.s * 1.5);
+  }
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 30px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText("SHOOT 'EM UP", W / 2, H / 2 - 60);
+
+  ctx.font = '16px monospace';
+  ctx.fillStyle = '#aaaacc';
+  ctx.fillText("← → ↑ ↓  pour déplacer", W / 2, H / 2 - 10);
+  ctx.fillText("ESPACE  pour tirer", W / 2, H / 2 + 20);
+  ctx.fillText("R  pour recommencer", W / 2, H / 2 + 50);
+
+  // Clignotement "appuie sur Espace"
+  if (Math.floor(frame / 30) % 2 === 0) {
+    ctx.fillStyle = '#00ccff';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText("Appuie sur ESPACE pour commencer", W / 2, H / 2 + 100);
+  }
+}
+
+function dessinerGameOver() {
+  // Fond sombre semi-transparent
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#ff4455';
+  ctx.font = 'bold 36px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('GAME OVER', W / 2, H / 2 - 40);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '20px monospace';
+  ctx.fillText('Score : ' + score, W / 2, H / 2 + 5);
+  ctx.fillText('Vague atteinte : ' + vague, W / 2, H / 2 + 35);
+
+  ctx.fillStyle = '#00ccff';
+  ctx.font = '18px monospace';
+  ctx.fillText('Appuie sur R pour recommencer', W / 2, H / 2 + 80);
+}
+
+function dessiner() {
+  // Fond noir
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+
+  // Étoiles
+  ctx.fillStyle = '#fff';
+  for (const e of etoiles) {
+    ctx.globalAlpha = 0.3 + e.s * 0.7;
+    ctx.fillRect(e.x, e.y, e.s * 1.5, e.s * 1.5);
+  }
+  ctx.globalAlpha = 1;
+
+  // Balles du joueur
+  ctx.fillStyle = '#ff0';
+  for (const b of balles) {
+    ctx.fillRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h);
+  }
+
+  // Ennemis
+  for (const e of ennemis) {
+    dessinerEnnemi(e);
+  }
+
+  // Particules
+  for (const p of particules) {
+    ctx.globalAlpha = p.vie / p.maxVie;
+    ctx.fillStyle = p.couleur;
+    ctx.fillRect(p.x - p.taille / 2, p.y - p.taille / 2, p.taille, p.taille);
+  }
+  ctx.globalAlpha = 1;
+
+  // Joueur (seulement en jeu)
+  if (etat === 'jeu') {
+    dessinerJoueur();
+    dessinerUI();
+  }
+
+  // Écrans spéciaux
+  if (etat === 'titre') {
+    dessinerEcranTitre();
+  }
+  if (etat === 'gameover') {
+    dessinerGameOver();
+  }
+}
+
+// ============================================================
+// BOUCLE PRINCIPALE
+// ============================================================
+function boucle() {
+  frame++;
+
+  if (etat === 'jeu') {
+    mettreAJour();
+  }
+
+  // Animation des étoiles même dans les écrans titre/gameover
+  if (etat !== 'jeu') {
+    for (const e of etoiles) {
+      e.y += e.v;
+      if (e.y > H) { e.y = 0; e.x = Math.random() * W; }
+    }
+  }
+
+  dessiner();
+  requestAnimationFrame(boucle);
+}
+
+// Lancer la boucle
+boucle();
+</script>
+</body>
+</html>

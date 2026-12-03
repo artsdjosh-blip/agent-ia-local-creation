@@ -33,7 +33,7 @@ gratuitement**, pour que d'autres puissent reprendre l'assemblage et ne pas repa
 |---|---|---|
 | **Aide à la rédaction** | premiers jets, réécritures, contrôle de cohérence sur de très longs textes, correction de continuité | 10 épisodes écrits et corrigés en trois passes (22 → 2 → 1 problème) |
 | **Chaîne YouTube** | idées, accroches, scénarios, descriptions, titres, plan de montage | les fiches de rôle sont écrites ; les démonstrations sont dans `exemples/` |
-| **Jeu vidéo** | prototypes jouables, règles, équilibrage, scripts de gameplay | un jeu de plateformes complet : **un seul fichier HTML de 8 Ko, jouable hors ligne, sans dépendance** |
+| **Jeu vidéo** | prototypes jouables, règles, équilibrage, scripts de gameplay | **deux jeux complets**, chacun en un seul fichier HTML jouable hors ligne : un jeu de plateformes (8 Ko) et un **shoot'em up** (11 Ko) |
 
 Le point commun : dans les trois cas, il faut **lire beaucoup de texte et s'en souvenir**. C'est exactement
 ce qu'un modèle local avec un très long contexte sait faire — et ce qui justifie le matériel décrit plus bas.
@@ -186,5 +186,6 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
 
 

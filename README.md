@@ -1,5 +1,7 @@
 # Un agent IA local pour la création : écriture, vidéo, jeu
 
+> « Tu veux une équipe de bénévoles pour écrire ton lore. Moi aussi. Ne bouge pas, j'ai la solution. »
+
 Un assistant qui travaille **100 % sur mon PC**, sans cloud, pour trois usages concrets :
 **l'aide à la rédaction**, **la préparation de vidéos YouTube** et **la fabrication de jeux vidéo**.
 Ce dépôt contient le fonctionnement réel : scripts, identités des agents, mesures, et les leçons
@@ -154,7 +156,7 @@ scripts/      lancement, contrôle, profils, panneau (PowerShell)
 panneau/      images de fond et musique du panneau (crédits plus bas)
 exemples/     les démonstrations : texte corrigé en trois passes, quatre jeux jouables,
               briefs d'orchestration et rapports de vérification, captures d'écran du Kanban
-docs/         architecture, protocole pour un nouveau modèle, accès distant
+docs/         architecture, protocole pour un nouveau modèle, accès distant, mes mots pour l'expliquer
 ```
 
 ## Réutiliser
@@ -221,6 +223,7 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
 
 
 

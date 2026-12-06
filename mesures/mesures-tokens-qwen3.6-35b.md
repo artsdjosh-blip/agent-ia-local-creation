@@ -53,3 +53,4 @@ sur le même contexte répond en **~1,4 s**.
 - Un build CUDA ancien fait retomber le modèle sur le CPU **en silence** → vérifier `llama-cli --list-devices`.
 - Le modèle « raisonne » : sans consigne explicite, il peut consommer toute la limite de tokens avant de répondre.
 - Un navigateur ouvert (Brave) consomme ~1,3 Go sur la 5080 : à fermer avant un gros contexte.
+

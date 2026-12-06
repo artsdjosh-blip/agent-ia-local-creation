@@ -33,7 +33,7 @@ gratuitement**, pour que d'autres puissent reprendre l'assemblage et ne pas repa
 |---|---|---|
 | **Aide à la rédaction** | premiers jets, réécritures, contrôle de cohérence sur de très longs textes, correction de continuité | 10 épisodes écrits et corrigés en trois passes (22 → 2 → 1 problème) |
 | **Chaîne YouTube** | idées, accroches, scénarios, descriptions, titres, plan de montage | les fiches de rôle sont écrites ; les démonstrations sont dans `exemples/` |
-| **Jeu vidéo** | prototypes jouables, règles, équilibrage, scripts de gameplay | **deux jeux complets** en un fichier HTML chacun : un **shoot'em up** (11 Ko, le principal) et un jeu de plateformes (8 Ko, le second essai) — même chaîne d'agents, deux briefs différents : c'est la **reproductibilité** qui est démontrée |
+| **Jeu vidéo** | prototypes jouables, règles, équilibrage, scripts de gameplay | **quatre jeux complets**, un fichier HTML chacun : un **shoot'em up** (13,7 Ko) et un jeu de plateformes (8,1 Ko) produits par la même chaîne d'agents avec deux briefs différents — c'est la **reproductibilité** qui est démontrée — plus un **pong** (3,1 Ko) et un **casse-briques** (3,6 Ko) confiés aux agents de l'équipe multimedia |
 
 Le point commun : dans les trois cas, il faut **lire beaucoup de texte et s'en souvenir**. C'est exactement
 ce qu'un modèle local avec un très long contexte sait faire — et ce qui justifie le matériel décrit plus bas.
@@ -152,7 +152,7 @@ scripts/      lancement, contrôle, profils, panneau (PowerShell)
   config.ps1      chemins + réglages par profil (tout est paramétré)
   souls/          copies des fiches prêtes à installer
 panneau/      images de fond et musique du panneau (crédits plus bas)
-exemples/     les démonstrations : texte corrigé en trois passes, deux jeux jouables,
+exemples/     les démonstrations : texte corrigé en trois passes, quatre jeux jouables,
               briefs d'orchestration et rapports de vérification, captures d'écran du Kanban
 docs/         architecture, protocole pour un nouveau modèle, accès distant
 ```
@@ -210,7 +210,7 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 
 ## Les preuves, dans le dépôt
 
-- `exemples/jeu/` — deux jeux complets, un fichier chacun, jouables hors ligne
+- `exemples/jeu/` — **quatre jeux complets**, un fichier chacun, jouables hors ligne (`VERIFICATION.md` donne les tests)
 - `exemples/captures/` — le Kanban en pleine orchestration (captures d'écran)
 - `exemples/orchestration/` — les briefs et les rapports des trois tests d'agents
 - `exemples/demo/` — 10 épisodes corrigés en trois passes (22 → 2 → 1 problème)
@@ -221,6 +221,7 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
 
 
 

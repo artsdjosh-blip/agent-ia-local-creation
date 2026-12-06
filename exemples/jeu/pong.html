@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>Pong</title>
+<style>
+body{margin:0;background:#111;display:flex;justify-content:center;align-items:center;height:100vh;flex-direction:column;font-family:Arial,sans-serif}
+canvas{border:2px solid #444;background:#000;cursor:none}
+#info{color:#fff;margin-top:10px;text-align:center}
+</style></head>
+<body>
+<canvas id="c" width="480" height="360"></canvas>
+<div id="info">Joueur : <span id="ps">0</span> | Ordinateur : <span id="cs">0</span> | Premier à 5 gagne</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+let ps=0,cs=0,over=false;
+const PW=10,PH=60,PSPEED=5,BSPEED=4;
+let py=H/2-PH/2,cy=H/2-PH/2,px=10,ppx=10;
+let bx=W/2,by=H/2,bdx=BSPEED,bdy=BSPEED*0.6;
+document.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();py=e.clientY-r.top-PH/2;py=Math.max(0,Math.min(H-PH,py));ppx=px;px=e.clientX-r.left-PW/2;px=Math.max(0,Math.min(W/2-PW,px))});
+document.addEventListener('click',()=>{if(over){over=false;ps=0;cs=0;bx=W/2;by=H/2;bdx=BSPEED;bdy=BSPEED*0.6}});
+function loop(){
+ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ctx.setLineDash([5,5]);ctx.strokeStyle='#333';ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+if(!over){
+bx+=bdx;by+=bdy;
+if(by<=5||by>=H-5)bdy=-bdy;
+// IA ordinateur — ne prédit que si la balle se rapproche
+let target=H/2-PH/2;if(bdx>0){let px=bx,pyy=by,ddx=bdx,ddy=bdy,g=0;while(px<W-PW-8&&g<10000){px+=ddx;pyy+=ddy;if(pyy<=5||pyy>=H-5)ddy=-ddy;g++}target=pyy-PH/2}
+let speed=3;if(bdx>0&&target>cy+speed)cy+=speed;else if(bdx>0&&target<cy-speed)cy-=speed;else{let center=H/2-PH/2;if(center>cy+speed)cy+=speed;else if(center<cy-speed)cy-=speed;else cy=center}cy=Math.max(0,Math.min(H-PH,cy));
+// Raquette joueur
+if(bx<=px+PW+5&&bx>=px-5&&by>=py-3&&by<=py+PH+3){const hit=(by-(py+PH/2))/(PH/2);const sp=Math.min(6,Math.sqrt(bdx*bdx+bdy*bdy)*(1+Math.random()*0.08)*(px>ppx?1.25:1));const a=hit*Math.PI/3;bdx=Math.abs(Math.cos(a))*sp;bdy=Math.sin(a)*sp}
+// Raquette ordi
+if(bx>=W-PW-5&&by>=cy-3&&by<=cy+PH+3){const hit=(by-(cy+PH/2))/(PH/2);const sp=Math.min(6,Math.sqrt(bdx*bdx+bdy*bdy)*(1+Math.random()*0.08));const a=hit*Math.PI/3;bdx=-Math.abs(Math.cos(a))*sp;bdy=Math.sin(a)*sp}
+// Score
+if(bx<0){cs++;if(cs>=5)over=true;bx=W/2;by=H/2;bdx=BSPEED;bdy=BSPEED*0.6}
+if(bx>W){ps++;if(ps>=5)over=true;bx=W/2;by=H/2;bdx=-BSPEED;bdy=BSPEED*0.6}
+}
+ctx.fillStyle='#0af';ctx.fillRect(px,py,PW,PH);
+ctx.fillStyle='#f44';ctx.fillRect(W-PW-PW/2,cy,PW,PH);
+ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,4,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#888';ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText(ps,W/2-40,40);ctx.fillText(cs,W/2+40,40);
+if(over){ctx.fillStyle=ps>=5?'#0f0':'#f44';ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText(ps>=5?'Victoire !':'Défaite !',W/2,H/2);ctx.fillStyle='#fff';ctx.font='16px Arial';ctx.fillText('Cliquez pour rejouer',W/2,H/2+30)}
+document.getElementById('ps').textContent=ps;document.getElementById('cs').textContent=cs;
+requestAnimationFrame(loop)}
+loop();
+</script></body></html>

@@ -39,4 +39,14 @@ Le script amène la fenêtre au premier plan, la maximise temporairement, captur
 
 Ces deux images sont des captures d'écran **de l'utilisateur lui-même** : elles montrent le Kanban tel qu'il le voit quand il surveille le travail. Elles complètent les captures prises automatiquement.
 
+## Une capture du short (60 s)
 
+| Fichier | Ce qu'on voit |
+|---|---|
+| `08-kanban-chaine-short.png` | Une autre chaîne, sur un **short de 60 secondes** : 27 tâches terminées, 2 en attente, 1 en cours (« Vérifier le script du short »). On y voit trois agents différents (doc, review, chore) et plusieurs modèles locaux — c'est la même machine qui enchaîne les rôles. |
+
+## Ce qui n'est pas dans ce dossier
+
+Six captures prises pendant les tests montraient aussi l'**arborescence des dossiers locaux** (noms de
+dossiers de travail internes). Elles ont été retirées : elles n'apportent rien sur le fonctionnement
+des agents et elles exposaient des chemins de travail qui ne regardent personne.

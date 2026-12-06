@@ -7,8 +7,8 @@ Vérifiés le 6 décembre 2026 en les chargeant réellement dans un navigateur.
 |---|---|---|---|---|
 | Shoot'em up | `shmup.html` | 13,7 Ko | ✅ | 0 |
 | Plateformes | `jeu.html` | 8,1 Ko | ✅ | 0 |
-| Pong | `pong.html` | 3,9 Ko | ✅ | 0 |
-| Casse-briques | `casse-briques.html` | 4,8 Ko | ✅ | 0 |
+| Pong | `pong.html` | 4,2 Ko | ✅ | 0 |
+| Casse-briques | `casse-briques.html` | 8,5 Ko | ✅ | 0 |
 
 ## Comment les tester
 
@@ -74,3 +74,34 @@ la balle ne la traverse plus même à grande vitesse.
 | Casse-briques : raquette avec balle rapide | ✅ rebondit |
 | Casse-briques : accélération avec les briques | ✅ |
 | Casse-briques : pas de traversée à 14 px/image | ✅ |
+
+## Corrections du 6 décembre, faites par un agent local (Timon)
+
+Les deux corrections suivantes ont été **écrites par un agent local** (modèle sur la machine, gratuit),
+à partir de deux briefs précis — pas par moi. C'est aussi une démonstration : un agent local modifie
+ses propres jeux, sans intervention manuelle sur le code.
+
+### Pong — la balle traversait la raquette au smash
+
+Le joueur signalait que, en avançant la raquette d'un coup sec, la balle passait à travers et le point
+était perdu. Cause : la collision n'était testée qu'à la position **finale** de la raquette, alors que la
+souris peut la faire sauter de plusieurs dizaines de pixels en une image.
+
+Correctif : collision contre le rectangle **balayé** (position d'avant + position d'après), et la balle
+repart **1,18 fois plus vite** quand le joueur pousse vers l'avant.
+
+| Test | Résultat |
+|---|---|
+| Raquette qui saute de 195 px par-dessus la balle | ✅ rebondit |
+| Balle à 12 px/image vers la raquette | ✅ rebondit |
+| Smash | ✅ la balle repart de 5 à 7,1 px/image |
+
+### Casse-briques — plus rapide, avec des variations
+
+- Vitesse de départ : **4,2 px/image** (au lieu de 3,6), plafond 11.
+- **Briques colorées** : violettes = la balle accélère (+25 %), cyan = elle ralentit (−20 %).
+- **Bonus qui tombent** (15 % des briques cassées) : `V` = vitesse +30 %, `L` = raquette large 10 s,
+  `+` = une vie de plus. Ils s'attrapent avec la raquette.
+- Toujours aucun nom de projet dans le fichier, aucune ressource externe.
+
+Les deux fichiers ont été vérifiés : ils se chargent dans un navigateur, et les tests du pong passent.

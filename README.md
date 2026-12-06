@@ -2,6 +2,14 @@
 
 > « Tu veux une équipe de bénévoles pour écrire ton lore. Moi aussi. Ne bouge pas, j'ai la solution. »
 
+## Tester en 30 secondes
+
+**Démo téléchargeable** : [`demo/agent-ia-local-demo.zip`](demo/agent-ia-local-demo.zip) (24 Ko)
+— quatre jeux HTML autonomes, jouables hors ligne en double-cliquant, plus la démonstration de
+correction d'un texte en trois passes. Aucune installation, aucun compte.
+
+*Ou depuis la page « Releases » du dépôt (version `v1.0-demo`).*
+
 Un assistant qui travaille **100 % sur mon PC**, sans cloud, pour **l'aide à la création** :
 **l'aide à la rédaction**, **la fabrication de jeux vidéo**, **la musique** — et, à terme, le reste de
 l'écosystème : bande dessinée, jeu de société, dessins animés.
@@ -241,6 +249,8 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
+
 
 
 

@@ -45,8 +45,8 @@ sur le même contexte répond en **~1,4 s**.
 - `--n-cpu-moe N` : chaque couche d'experts déportée en RAM libère ~0,85 Go de VRAM.
 - `--load-mode none` est plus lent ici (82 vs 123 tok/s) : à éviter.
 - Le contexte est partagé entre prompt et réponse : `-c 262144` donne ~262k utilisables au total.
-- Probing honnête : à 24 Go, le 256k s'obtient **au prix de la vitesse** (33 tok/s). Une carte 32 Go
-  changerait l'équation (voir `docs/pourquoi-32-go.md`).
+- Probing honnête : à 24 Go, le 256k s'obtient **au prix de la vitesse** (33 tok/s). Une carte avec plus
+  de mémoire vidéo changerait l'équation — je le documente comme une limite, pas comme une promesse.
 
 ## Pièges
 

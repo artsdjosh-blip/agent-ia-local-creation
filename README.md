@@ -1,9 +1,9 @@
-# Un agent IA local pour la création : écriture, vidéo, jeu
+# Un agent IA local pour la création : écriture et jeu
 
 > « Tu veux une équipe de bénévoles pour écrire ton lore. Moi aussi. Ne bouge pas, j'ai la solution. »
 
-Un assistant qui travaille **100 % sur mon PC**, sans cloud, pour trois usages concrets :
-**l'aide à la rédaction**, **la préparation de vidéos YouTube** et **la fabrication de jeux vidéo**.
+Un assistant qui travaille **100 % sur mon PC**, sans cloud, pour deux usages concrets :
+**l'aide à la rédaction** et **la fabrication de jeux vidéo**.
 Ce dépôt contient le fonctionnement réel : scripts, identités des agents, mesures, et les leçons
 apprises en le construisant. Rien n'est inventé : tout ce qui est écrit ici a été exécuté sur la machine.
 
@@ -29,16 +29,19 @@ Mon but n'est pas de le garder pour moi : quand il sera stable, je veux **le met
 gratuitement**, pour que d'autres puissent reprendre l'assemblage et ne pas repartir de zéro.
 
 
-## Trois usages, une seule machine
+## Deux usages, une seule machine
 
 | Usage | Ce que l'agent fait | Ce qui existe déjà |
 |---|---|---|
 | **Aide à la rédaction** | premiers jets, réécritures, contrôle de cohérence sur de très longs textes, correction de continuité | 10 épisodes écrits et corrigés en trois passes (22 → 2 → 1 problème) |
-| **Chaîne YouTube** | idées, accroches, scénarios, descriptions, titres, plan de montage | les fiches de rôle sont écrites ; les démonstrations sont dans `exemples/` |
-| **Jeu vidéo** | prototypes jouables, règles, équilibrage, scripts de gameplay | **quatre jeux complets**, un fichier HTML chacun : un **shoot'em up** (13,7 Ko) et un jeu de plateformes (8,1 Ko) produits par la même chaîne d'agents avec deux briefs différents — c'est la **reproductibilité** qui est démontrée — plus un **pong** (3,1 Ko) et un **casse-briques** (3,6 Ko) confiés aux agents de l'équipe multimedia |
+| **Jeu vidéo** | prototypes jouables, règles, équilibrage, scripts de gameplay | **quatre jeux complets**, un fichier HTML chacun : un **shoot'em up** (13,7 Ko) et un jeu de plateformes (8,1 Ko) produits par la même chaîne d'agents avec deux briefs différents — c'est la **reproductibilité** qui est démontrée — plus un **pong** (4,2 Ko) et un **casse-briques** (8,5 Ko) produits et corrigés par les agents locaux |
 
-Le point commun : dans les trois cas, il faut **lire beaucoup de texte et s'en souvenir**. C'est exactement
+Le point commun : dans les deux cas, il faut **lire beaucoup de texte et s'en souvenir**. C'est exactement
 ce qu'un modèle local avec un très long contexte sait faire — et ce qui justifie le matériel décrit plus bas.
+
+> Le profil « YouTube » existe encore parmi les 11 profils, et je garde la préparation de vidéos comme
+> usage possible de l'agent — mais **je ne publie aucune vidéo de démonstration**. Rien de ce dépôt n'est
+> présenté comme filmé : les preuves sont des fichiers, des captures et des mesures.
 
 ## Le problème
 
@@ -236,6 +239,7 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
 
 
 

@@ -24,7 +24,7 @@ vérifier ce que ça casse, et refaire les liens entre elles. À la main, c'est 
 ## Le pitch de trente secondes
 
 > Un agent d'intelligence artificielle qui tourne entièrement sur mon ordinateur, sans aucun cloud.
-> Il m'aide à écrire, à préparer des vidéos, et même à fabriquer des petits jeux. Il n'écrit pas à ma place :
+> Il m'aide à écrire et à fabriquer des petits jeux. Il n'écrit pas à ma place :
 > il relit l'ensemble de mon histoire, retrouve ce qu'une modification casse, et me propose les corrections.
 > Je décide, il exécute. Tout est mesuré ici — y compris ce que je n'ai pas encore prouvé.
 
@@ -36,3 +36,4 @@ l'entreprise.
 
 > « Ce que tu vois aujourd'hui, ce n'est pas une maquette : c'est l'écosystème que j'utilise tous les jours,
 > avec ses erreurs documentées et ses progrès visibles. »
+

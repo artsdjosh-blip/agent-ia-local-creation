@@ -151,7 +151,8 @@ scripts/      lancement, contrôle, profils, panneau (PowerShell)
   config.ps1      chemins + réglages par profil (tout est paramétré)
   souls/          copies des fiches prêtes à installer
 panneau/      images de fond et musique du panneau (crédits plus bas)
-exemples/     deux démonstrations : un texte corrigé en trois passes, et un jeu de plateformes jouable
+exemples/     les démonstrations : texte corrigé en trois passes, deux jeux jouables,
+              briefs d'orchestration et rapports de vérification, captures d'écran du Kanban
 docs/         architecture, protocole pour un nouveau modèle, accès distant
 ```
 
@@ -205,11 +206,20 @@ Rien n'est fait maison côté inférence : tout le mérite revient aux projets l
 
 Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, avec ces outils.
 
+## Les preuves, dans le dépôt
+
+- `exemples/jeu/` — deux jeux complets, un fichier chacun, jouables hors ligne
+- `exemples/captures/` — le Kanban en pleine orchestration (captures d'écran)
+- `exemples/orchestration/` — les briefs et les rapports des trois tests d'agents
+- `exemples/demo/` — 10 épisodes corrigés en trois passes (22 → 2 → 1 problème)
+- `mesures/` — les mesures de contexte et de vitesse, avec les commandes
+
 ## Ce que ce dépôt n'a pas
 
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
 
 
 

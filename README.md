@@ -59,7 +59,7 @@ et à quelle vitesse ? »**. Tout le reste en découle.
 
 | Brique | Réalisation |
 |---|---|
-| Inférence | llama.cpp (CUDA 13.5) en **mode routeur multi-modèles** (fonction de llama.cpp ; les 12 presets et les réglages sont de mon travail), un Qwen3.6-35B MoE quantisé Q4 sur 24 Go de VRAM (2 cartes) |
+| Inférence | llama.cpp (CUDA 13.5) en **mode routeur multi-modèles** (le mode routeur est une fonction de llama.cpp ; les réglages par profil sont de mon travail), un Qwen3.6-35B MoE quantisé Q4 sur 24 Go de VRAM (2 cartes) |
 | Agents | Hermes Agent, **11 profils** (code, écriture, lore, correction, musique, Blender…), chacun avec son `SOUL.md` |
 | **Pilotage** | **Timon**, l'atelier d'agents graphique : Kanban, missions, rôles, modèles par agent — voir la section dédiée plus bas |
 | Mémoire | plugin hwiki sur un vault Obsidian local : recherche, sans recharger tout le lore |
@@ -123,6 +123,7 @@ de la vitesse (33 tok/s à 256k contre 153 à 8k).
 C'est une limite honnête, pas une fatalité : elle dit simplement qu'avec plus de mémoire vidéo, le modèle
 tiendrait entièrement sur une carte et la seconde resterait libre pour le rendu. Je documente la mesure,
 je n'invente pas le gain.
+
 ## Le pilotage : Timon
 
 Toute la partie « agents » a longtemps été pilotée au terminal, profil par profil. Depuis que j'utilise
@@ -184,7 +185,7 @@ Un dossier honnête dit aussi ce qu'il ne sait pas encore. Voici ce qui est **af
 
 | Affirmation | Statut |
 |---|---|
-| Le gain d'une carte plus mémoire | **attendu, pas mesuré** — je n'ai pas la carte |
+| Le gain d'une carte avec plus de mémoire | **attendu, pas mesuré** — je n'ai pas la carte |
 | Réveil du PC par Wake-on-LAN | décrit, pas capturé ici |
 | Indexation de la mémoire hwiki | utilisée au quotidien, mais sa configuration n'est pas dans ce dépôt |
 | Le garde-fou de modèle | c'est une **consigne** dans les fiches de rôle, pas un mécanisme de code |
@@ -192,6 +193,7 @@ Un dossier honnête dit aussi ce qu'il ne sait pas encore. Voici ce qui est **af
 | L'orchestrateur | fiable sur les briefs courts (4 tâches), instable sur les longs (6 tâches) — documenté dans ce dépôt |
 
 Je préfère un dépôt qui dit ce qu'il ne sait pas encore qu'un dépôt qui promet tout.
+
 ## Sur les épaules de quels outils
 
 Rien n'est fait maison côté inférence : tout le mérite revient aux projets libres qui rendent cela possible.
@@ -219,6 +221,7 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
 
 
 

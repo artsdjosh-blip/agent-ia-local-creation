@@ -22,11 +22,11 @@ Un observatoire astronomique abandonné, au sommet d'un plateau balayé par le v
 
 | # | Tâche | Agent | Rôle dans la chaîne | Livrable |
 |---|---|---|---|---|
-| T1 | Écrire les trois épisodes (premier jet) | **Ecriture** | première écriture, 3 épisodes de 250 à 350 mots | `C:\Installation-IA\tests\ep1-3-brouillon.md` |
-| T2 | Réécrire le passage du tunnel (épisode 2) | **Sombre** | rendre ce passage plus tendu, plus sombre, sans changer les faits | `C:\Installation-IA\tests\ep2-passage-sombre.md` |
-| T3 | Réécrire les trois épisodes en version soutenue | **Finition** | intégrer le passage sombre, travailler la **cadence** et le **choix des mots**, fluidité entre épisodes | `C:\Installation-IA\tests\ep1-3-final.md` |
-| T4 | Contrôler la cohérence et la cadence | **Correction** | vérifier les contraintes sur les 3 épisodes, la continuité, la cadence | `C:\Installation-IA\tests\rapport-ep1-3.md` |
-| T5 | Contrôle final | **Sentinelle** | aucun prénom inventé, objets et lieux présents, signal présent partout | `C:\Installation-IA\tests\verdict-ep1-3.md` |
+| T1 | Écrire les trois épisodes (premier jet) | **Ecriture** | première écriture, 3 épisodes de 250 à 350 mots | `tests\ep1-3-brouillon.md` |
+| T2 | Réécrire le passage du tunnel (épisode 2) | **Sombre** | rendre ce passage plus tendu, plus sombre, sans changer les faits | `tests\ep2-passage-sombre.md` |
+| T3 | Réécrire les trois épisodes en version soutenue | **Finition** | intégrer le passage sombre, travailler la **cadence** et le **choix des mots**, fluidité entre épisodes | `tests\ep1-3-final.md` |
+| T4 | Contrôler la cohérence et la cadence | **Correction** | vérifier les contraintes sur les 3 épisodes, la continuité, la cadence | `tests\rapport-ep1-3.md` |
+| T5 | Contrôle final | **Sentinelle** | aucun prénom inventé, objets et lieux présents, signal présent partout | `tests\verdict-ep1-3.md` |
 | T6 | Archiver | **Archiviste** | copie dans `_OUTILS/test3/ (dossier local du projet)` | — |
 
 ## 4. Ce que la chaîne doit démontrer
@@ -43,4 +43,5 @@ Un observatoire astronomique abandonné, au sommet d'un plateau balayé par le v
 - Chaque agent écrit **uniquement** son fichier, sans introduction ni commentaire.
 - La version finale doit faire **entre 750 et 1 050 mots** au total.
 - Aucune référence à un univers existant.
+
 

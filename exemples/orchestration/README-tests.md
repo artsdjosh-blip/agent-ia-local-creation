@@ -102,11 +102,12 @@ Les fichiers sont dans `test-3-trois-episodes/` ; l'archive est dans `_OUTILS/te
 
 ```powershell
 # lancer l'orchestrateur sur un brief
-timon spawn DeepKi "Lis C:\Installation-IA\tests\BRIEF-ORCHESTRATION-TEST2.md et exécute-le"
+timon spawn DeepKi "Lis tests\BRIEF-ORCHESTRATION-TEST2.md et exécute-le"
 
 # approuver les cartes de permission pendant la session
-powershell -ExecutionPolicy Bypass -File C:\Installation-IA\surveiller-tout.ps1 -Minutes 45
+powershell -ExecutionPolicy Bypass -File scripts locaux de surveillance -Minutes 45
 ```
 
 Les briefs, les sorties et les rapports de vérification sont dans ce dossier.
+
 

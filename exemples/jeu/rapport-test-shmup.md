@@ -1,7 +1,7 @@
 # Rapport de test — Shoot 'em up (shmup.html)
 
 **Date :** 2026-12-03
-**Fichier testé :** `C:\Installation-IA\demo-jeu\shmup.html`
+**Fichier testé :** `demo-jeu\shmup.html`
 **Type :** Fichier unique HTML5 (HTML + CSS + JS intégrés)
 **Taille :** 9 169 octets, 340 lignes
 **Statut : PASS** — aucune anomalie bloquante détectée.
@@ -128,7 +128,7 @@ file:///C:/Installation-IA/demo-jeu/shmup.html
 
 Ou via un serveur local :
 ```
-python -m http.server 8080 --directory C:\Installation-IA\demo-jeu
+python -m http.server 8080 --directory demo-jeu
 ```
 
 ## 10. Conclusion
@@ -139,3 +139,4 @@ déplacement, tir, collisions, score, vies, vagues progressives, Game Over, et r
 Aucun bug bloquant n'a été détecté. Les points d'attention sont mineurs et relèvent du design ou de la future extensibilité.
 
 **Verdict : PASS**
+

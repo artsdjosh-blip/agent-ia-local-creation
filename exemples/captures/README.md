@@ -11,11 +11,11 @@ Ces images sont de vraies captures de la fenêtre Timon prises pendant le test n
 
 ```powershell
 # capture de la fenêtre Timon
-powershell -ExecutionPolicy Bypass -File C:\Installation-IA\capture-fenetre.ps1 `
+powershell -ExecutionPolicy Bypass -File .\capture-fenetre.ps1 `
     -ProcessName Timon -Destination C:\...\capture.png
 
 # ou capture plein écran
-powershell -ExecutionPolicy Bypass -File C:\Installation-IA\capture-fenetre.ps1 `
+powershell -ExecutionPolicy Bypass -File .\capture-fenetre.ps1 `
     -Destination C:\...\ecran.png -PleinEcran
 ```
 
@@ -36,3 +36,5 @@ Le script amène la fenêtre au premier plan, la maximise temporairement, captur
 | `05-kanban-test3-utilisateur.png` | Le Kanban du **test 3** : **5 EN ATTENTE**, 1 EN COURS (« Écrire les 3 épisodes — premier jet »), **10 TERMINÉES**. On voit l'accumulation des tests précédents et la chaîne en cours. |
 
 Ces deux images sont des captures d'écran **de l'utilisateur lui-même** : elles montrent le Kanban tel qu'il le voit quand il surveille le travail. Elles complètent les captures prises automatiquement.
+
+

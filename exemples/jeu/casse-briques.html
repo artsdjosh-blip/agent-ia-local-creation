@@ -12,39 +12,121 @@ canvas{border:2px solid #444;background:#000;cursor:none}
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
 let launched=false,score=0,lives=3,over=false;
-let px=W/2-40,py=H-20,bx=W/2,by=H-40,bdx=2,bdy=-2;
-const PW=80,PH=10,BRICK_ROWS=5,BRICK_COLS=8,BW=52,BH=15,BPAD=4;
+const PW=80,PH=10,BR=4;
+const BSPEED=3.6;            // vitesse de départ (avant : 2) — plus nerveux
+const BSPEED_MAX=9.5;
+let px=W/2-40,py=H-20;
+let bx=W/2,by=H-40,bdx=BSPEED,bdy=-BSPEED;
+const BRICK_ROWS=5,BRICK_COLS=8,BW=52,BH=15,BPAD=4;
 let bricks=[];
-function initBricks(){bricks=[];for(let r=0;r<BRICK_ROWS;r++){bricks[r]=[];for(let c=0;c<BRICK_COLS;c++){bricks[r][c]={alive:true,x:c*(BW+BPAD)+20,y:r*(BH+BPAD)+30}}}}
+
+function initBricks(){
+  bricks=[];
+  for(let r=0;r<BRICK_ROWS;r++){
+    bricks[r]=[];
+    for(let c=0;c<BRICK_COLS;c++) bricks[r][c]={alive:true,x:c*(BW+BPAD)+20,y:r*(BH+BPAD)+30};
+  }
+}
+function nouvelleBalle(){
+  bx=W/2;by=H-40;
+  bx=W/2;
+  const a=(-Math.PI/2)+(Math.random()-0.5)*0.6;
+  bdx=Math.cos(a)*BSPEED; bdy=Math.sin(a)*BSPEED;
+  if(bdy>-1) bdy=-Math.abs(bdy);
+  if(Math.abs(bdx)<0.6) bdx=0.6*(Math.random()<0.5?1:-1);
+}
 initBricks();
-document.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();px=e.clientX-r.left-PW/2;px=Math.max(0,Math.min(W-PW,px))});
-document.addEventListener('click',()=>{if(!launched&&!over)launched=true});
+
+document.addEventListener('mousemove',e=>{
+  const r=cv.getBoundingClientRect();
+  px=e.clientX-r.left-PW/2;
+  px=Math.max(0,Math.min(W-PW,px));
+});
+document.addEventListener('touchmove',e=>{
+  const r=cv.getBoundingClientRect(),t=e.touches[0];
+  px=t.clientX-r.left-PW/2;
+  px=Math.max(0,Math.min(W-PW,px));
+  e.preventDefault();
+},{passive:false});
+document.addEventListener('click',()=>{
+  if(over){over=false;launched=false;score=0;lives=3;initBricks();nouvelleBalle();return}
+  if(!launched)launched=true;
+});
+
+function vitesseMax(){
+  const v=Math.hypot(bdx,bdy);
+  if(v>BSPEED_MAX){bdx=bdx/v*BSPEED_MAX;bdy=bdy/v*BSPEED_MAX}
+}
+
+function physique(){
+  const N=8;                      // sous-pas : pas de traversée de raquette ni de brique
+  for(let i=0;i<N;i++){
+    bx+=bdx/N; by+=bdy/N;
+    if(bx<=BR){bx=BR;bdx=Math.abs(bdx)}
+    if(bx>=W-BR){bx=W-BR;bdx=-Math.abs(bdx)}
+    if(by<=BR){by=BR;bdy=Math.abs(bdy)}
+
+    // raquette
+    if(bdy>0 && by>=py-BR && by<=py+PH+BR && bx>=px-BR && bx<=px+PW+BR){
+      const hit=(bx-(px+PW/2))/(PW/2);
+      const angle=Math.max(-Math.PI/3,Math.min(Math.PI/3,hit*Math.PI/3));
+      const v=Math.min(BSPEED_MAX,Math.max(BSPEED,Math.hypot(bdx,bdy)*1.02));
+      bdx=Math.sin(angle)*v;
+      bdy=-Math.abs(Math.cos(angle)*v);
+      if(Math.abs(bdy)<0.8) bdy=-0.8;
+      by=py-BR-0.5;
+      vitesseMax();
+    }
+
+    // briques
+    for(let r=0;r<BRICK_ROWS;r++){
+      for(let c=0;c<BRICK_COLS;c++){
+        const b=bricks[r][c];
+        if(!b.alive) continue;
+        const cx=Math.max(b.x,Math.min(bx,b.x+BW));
+        const cy=Math.max(b.y,Math.min(by,b.y+BH));
+        const dx=bx-cx, dy=by-cy;
+        if(dx*dx+dy*dy <= BR*BR){
+          b.alive=false; score+=10;
+          // renvoi selon le côté touché
+          const gauche=bx<b.x, droite=bx>b.x+BW, dessus=by<b.y, dessous=by>b.y+BH;
+          if(gauche||droite) bdx=-bdx; else bdy=-bdy;
+          const v=Math.hypot(bdx,bdy)*1.03;   // accélère un peu à chaque brique
+          bdx=bdx/Math.hypot(bdx,bdy)*Math.min(v,BSPEED_MAX);
+          bdy=bdy/Math.hypot(bdx,bdy)*Math.min(v,BSPEED_MAX);
+          vitesseMax();
+          break;
+        }
+      }
+    }
+  }
+  if(by>H+BR){
+    lives--;
+    if(lives<=0){over=true;launched=false}
+    else{launched=false;nouvelleBalle()}
+  }
+}
+
 function loop(){
-ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-if(!launched){ctx.fillStyle='#fff';ctx.font='20px Arial';ctx.textAlign='center';ctx.fillText('Cliquez pour lancer',W/2,H/2)}
-if(over){ctx.fillStyle='#f44';ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText('Partie terminée ! Score : '+score,W/2,H/2);ctx.fillStyle='#fff';ctx.font='16px Arial';ctx.fillText('Cliquez pour rejouer',W/2,H/2+30);if(launched){over=false;launched=false;score=0;lives=3;bx=W/2;by=H-40;bdx=2;bdy=-2;initBricks()}}
-if(launched&&!over){
-bx+=bdx;by+=bdy;
-if(bx<=4||bx>=W-4)bdx=-bdx;if(by<=4)bdy=-bdy;
-if(by>=H-20&&by<=H-10&&bx>=px&&bx<=px+PW){
-  // Rebond sur raquette : au centre = droit, extrémités = diagonal (jusqu'à 60°)
-  const hit=(bx-(px+PW/2))/(PW/2); // -1 (gauche) à 1 (droite)
-  const angle=Math.max(-Math.PI/3,Math.min(Math.PI/3,hit*Math.PI/3)); // max 60°
-  const speed=Math.sqrt(bdx*bdx+bdy*bdy); // conserve la vitesse actuelle
-  bdx=Math.sin(angle)*speed;
-  bdy=-Math.abs(Math.cos(angle)*speed);
-  if(bdy===0)bdy=-2 // garde un mouvement vertical
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  if(!launched&&!over){ctx.fillStyle='#fff';ctx.font='20px Arial';ctx.textAlign='center';ctx.fillText('Cliquez pour lancer',W/2,H/2)}
+  if(over){
+    const gagne=bricks.every(l=>l.every(b=>!b.alive));
+    ctx.fillStyle=gagne?'#0f0':'#f44';ctx.font='24px Arial';ctx.textAlign='center';
+    ctx.fillText((gagne?'Victoire ! Score : ':'Partie terminée ! Score : ')+score,W/2,H/2);
+    ctx.fillStyle='#fff';ctx.font='16px Arial';ctx.fillText('Cliquez pour rejouer',W/2,H/2+30);
+  }
+  if(launched&&!over){ physique(); if(!over) for(let r=0;r<BRICK_ROWS;r++) if(bricks[r].every(b=>!b.alive)&&r===BRICK_ROWS-1){}
+    if(bricks.every(l=>l.every(b=>!b.alive))){over=true;launched=false}
+  }
+  const colors=['#f44','#f84','#ff4','#4f4','#48f'];
+  for(let r=0;r<BRICK_ROWS;r++)for(let c=0;c<BRICK_COLS;c++){const b=bricks[r][c];if(b.alive){ctx.fillStyle=colors[r%colors.length];ctx.fillRect(b.x,b.y,BW,BH)}}
+  ctx.fillStyle='#0af';ctx.fillRect(px,py,PW,PH);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,BR,0,Math.PI*2);ctx.fill();
+  document.getElementById('s').textContent=score;
+  document.getElementById('v').textContent=lives;
+  requestAnimationFrame(loop);
 }
-if(by>H){lives--;if(lives<=0){over=true;launched=false}else{bx=W/2;by=H-40;bdx=2;bdy=-2;launched=false}}
-for(let r=0;r<BRICK_ROWS;r++)for(let c=0;c<BRICK_COLS;c++){const b=bricks[r][c];if(!b.alive)continue;const cx=bx, cy=by, hw=4, hh=4;const closestX=Math.max(b.x,Math.min(cx,b.x+BW));const closestY=Math.max(b.y,Math.min(cy,b.y+BH));const dx=cx-closestX, dy=cy-closestY;const dist=Math.sqrt(dx*dx+dy*dy);if(dist<=hw+hh){b.alive=false;score+=10;const overlapL=cx-(b.x-hw);const overlapR=(b.x+BW+hw)-cx;const overlapT=cy-(b.y-hh);const overlapB=(b.y+BH+hh)-cy;const m=Math.min(overlapL,overlapR,overlapT,overlapB);if(m===overlapL||m===overlapR)bdx=-bdx;else bdy=-bdy;bdx*=1.005;bdy*=1.005}}
-let allDead=true;for(let r=0;r<BRICK_ROWS;r++)for(let c=0;c<BRICK_COLS;c++)if(bricks[r][c].alive)allDead=false;
-if(allDead){ctx.fillStyle='#0f0';ctx.font='20px Arial';ctx.textAlign='center';ctx.fillText('Victoire ! Score : '+score,W/2,H/2);over=true}
-}
-const colors=['#f44','#f84','#ff4','#4f4','#48f'];
-for(let r=0;r<BRICK_ROWS;r++)for(let c=0;c<BRICK_COLS;c++){const b=bricks[r][c];if(b.alive){ctx.fillStyle=colors[r];ctx.fillRect(b.x,b.y,BW,BH)}}
-ctx.fillStyle='#0af';ctx.fillRect(px,py,PW,PH);
-ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,4,0,Math.PI*2);ctx.fill();
-document.getElementById('s').textContent=score;document.getElementById('v').textContent=lives;
-requestAnimationFrame(loop)}
+nouvelleBalle();
 loop();
 </script></body></html>

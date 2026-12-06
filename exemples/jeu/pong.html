@@ -12,34 +12,82 @@ canvas{border:2px solid #444;background:#000;cursor:none}
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
 let ps=0,cs=0,over=false;
-const PW=10,PH=60,PSPEED=5,BSPEED=4;
-let py=H/2-PH/2,cy=H/2-PH/2,px=10,ppx=10;
-let bx=W/2,by=H/2,bdx=BSPEED,bdy=BSPEED*0.6;
-document.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();py=e.clientY-r.top-PH/2;py=Math.max(0,Math.min(H-PH,py));ppx=px;px=e.clientX-r.left-PW/2;px=Math.max(0,Math.min(W/2-PW,px))});
-document.addEventListener('click',()=>{if(over){over=false;ps=0;cs=0;bx=W/2;by=H/2;bdx=BSPEED;bdy=BSPEED*0.6}});
-function loop(){
-ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-ctx.setLineDash([5,5]);ctx.strokeStyle='#333';ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
-if(!over){
-bx+=bdx;by+=bdy;
-if(by<=5||by>=H-5)bdy=-bdy;
-// IA ordinateur — ne prédit que si la balle se rapproche
-let target=H/2-PH/2;if(bdx>0){let px=bx,pyy=by,ddx=bdx,ddy=bdy,g=0;while(px<W-PW-8&&g<10000){px+=ddx;pyy+=ddy;if(pyy<=5||pyy>=H-5)ddy=-ddy;g++}target=pyy-PH/2}
-let speed=3;if(bdx>0&&target>cy+speed)cy+=speed;else if(bdx>0&&target<cy-speed)cy-=speed;else{let center=H/2-PH/2;if(center>cy+speed)cy+=speed;else if(center<cy-speed)cy-=speed;else cy=center}cy=Math.max(0,Math.min(H-PH,cy));
-// Raquette joueur
-if(bx<=px+PW+5&&bx>=px-5&&by>=py-3&&by<=py+PH+3){const hit=(by-(py+PH/2))/(PH/2);const sp=Math.min(6,Math.sqrt(bdx*bdx+bdy*bdy)*(1+Math.random()*0.08)*(px>ppx?1.25:1));const a=hit*Math.PI/3;bdx=Math.abs(Math.cos(a))*sp;bdy=Math.sin(a)*sp}
-// Raquette ordi
-if(bx>=W-PW-5&&by>=cy-3&&by<=cy+PH+3){const hit=(by-(cy+PH/2))/(PH/2);const sp=Math.min(6,Math.sqrt(bdx*bdx+bdy*bdy)*(1+Math.random()*0.08));const a=hit*Math.PI/3;bdx=-Math.abs(Math.cos(a))*sp;bdy=Math.sin(a)*sp}
-// Score
-if(bx<0){cs++;if(cs>=5)over=true;bx=W/2;by=H/2;bdx=BSPEED;bdy=BSPEED*0.6}
-if(bx>W){ps++;if(ps>=5)over=true;bx=W/2;by=H/2;bdx=-BSPEED;bdy=BSPEED*0.6}
+const PW=10,PH=70,PSPEED=6,BSPEED=5,BR=4,MAXSPEED=11;
+let px=10,py=H/2-PH/2,ppx=10,cy=H/2-PH/2;
+let bx=W/2,by=H/2,bdx=BSPEED,bdy=BSPEED*0.55;
+
+function reset(dir){bx=W/2;by=H/2;bdx=dir*BSPEED;bdy=BSPEED*0.55*(Math.random()<0.5?1:-1)}
+
+document.addEventListener('mousemove',e=>{
+  const r=cv.getBoundingClientRect();
+  py=e.clientY-r.top-PH/2; py=Math.max(0,Math.min(H-PH,py));
+  ppx=px;
+  px=e.clientX-r.left-PW/2;
+  px=Math.max(0,Math.min(W/2-PW,px));
+});
+document.addEventListener('touchmove',e=>{
+  const r=cv.getBoundingClientRect(),t=e.touches[0];
+  py=t.clientY-r.top-PH/2; py=Math.max(0,Math.min(H-PH,py));
+  ppx=px; px=t.clientX-r.left-PW/2; px=Math.max(0,Math.min(W/2-PW,px));
+  e.preventDefault();
+},{passive:false});
+document.addEventListener('click',()=>{if(over){over=false;ps=0;cs=0;reset(1)}});
+
+/* collision balle (cercle) / raquette (rectangle) : renvoie true et corrige la trajectoire */
+function touche(rectX,rectY,rectW,rectH,cote){
+  const cx=Math.max(rectX,Math.min(bx,rectX+rectW));
+  const cy=Math.max(rectY,Math.min(by,rectY+rectH));
+  const dx=bx-cx,dy=by-cy;
+  if(dx*dx+dy*dy > BR*BR) return false;
+  // point de contact ramené sur la raquette -> angle de renvoi (-60° à +60°)
+  const hit=Math.max(-1,Math.min(1,(by-(rectY+rectH/2))/(rectH/2)));
+  const sp=Math.min(MAXSPEED,Math.max(BSPEED,Math.hypot(bdx,bdy)*1.03));
+  const a=hit*Math.PI/3;
+  bdx=cote*Math.abs(Math.cos(a))*sp;
+  bdy=Math.sin(a)*sp;
+  // on replace la balle juste devant la raquette pour ne jamais la traverser
+  bx=(cote>0)?rectX+rectW+BR+0.5:rectX-BR-0.5;
+  by=Math.max(BR,Math.min(H-BR,by));
+  return true;
 }
-ctx.fillStyle='#0af';ctx.fillRect(px,py,PW,PH);
-ctx.fillStyle='#f44';ctx.fillRect(W-PW-PW/2,cy,PW,PH);
-ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,4,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#888';ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText(ps,W/2-40,40);ctx.fillText(cs,W/2+40,40);
-if(over){ctx.fillStyle=ps>=5?'#0f0':'#f44';ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText(ps>=5?'Victoire !':'Défaite !',W/2,H/2);ctx.fillStyle='#fff';ctx.font='16px Arial';ctx.fillText('Cliquez pour rejouer',W/2,H/2+30)}
-document.getElementById('ps').textContent=ps;document.getElementById('cs').textContent=cs;
-requestAnimationFrame(loop)}
+
+function physique(){
+  // sous-pas : la balle ne peut pas sauter par-dessus une raquette
+  const N=8;
+  for(let i=0;i<N;i++){
+    bx+=bdx/N; by+=bdy/N;
+    if(by<=BR){by=BR;bdy=Math.abs(bdy)}
+    if(by>=H-BR){by=H-BR;bdy=-Math.abs(bdy)}
+    if(bdx<0 && touche(px,py,PW,PH,+1)) continue;
+    if(bdx>0 && touche(W-PW-PW/2,cy,PW,PH,-1)) continue;
+  }
+  if(bx<-BR){cs++; if(cs>=5)over=true; reset(1)}
+  if(bx>W+BR){ps++; if(ps>=5)over=true; reset(-1)}
+}
+
+function ia(){
+  let target=H/2-PH/2;
+  if(bdx>0){
+    let x=bx,y=by,dx=bdx,dy=bdy,g=0;
+    while(x<W-PW-8&&g<20000){x+=dx;y+=dy;if(y<=BR||y>=H-BR){dy=-dy;y=Math.max(BR,Math.min(H-BR,y))}g++}
+    target=y-PH/2;
+  }
+  const v=3.4;
+  if(target>cy+v)cy+=v;else if(target<cy-v)cy-=v;else cy=target;
+  cy=Math.max(0,Math.min(H-PH,cy));
+}
+
+function loop(){
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.setLineDash([5,5]);ctx.strokeStyle='#333';ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+  if(!over){ physique(); ia(); }
+  ctx.fillStyle='#0af';ctx.fillRect(px,py,PW,PH);
+  ctx.fillStyle='#f44';ctx.fillRect(W-PW-PW/2,cy,PW,PH);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,BR,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#888';ctx.font='24px Arial';ctx.textAlign='center';ctx.fillText(ps,W/2-40,40);ctx.fillText(cs,W/2+40,40);
+  if(over){ctx.fillStyle=ps>=5?'#0f0':'#f44';ctx.fillText(ps>=5?'Victoire !':'Défaite !',W/2,H/2);ctx.fillStyle='#fff';ctx.font='16px Arial';ctx.fillText('Cliquez pour rejouer',W/2,H/2+30)}
+  document.getElementById('ps').textContent=ps;document.getElementById('cs').textContent=cs;
+  requestAnimationFrame(loop);
+}
 loop();
 </script></body></html>

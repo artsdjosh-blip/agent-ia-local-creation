@@ -82,7 +82,7 @@ Voici pourquoi ce système a un intérêt, et où il coince. Plus les mesures d�
 Cache de prompt : lire 231k tokens prend ~12 min la première fois, puis chaque question répond en **~1,4 s**.
 
 **Enseignement** : à 24 Go, le contexte maximal est **possible mais lent** — on paie la RAM système.
-C'est précisément ce qui motive une carte de 32 Go (voir `docs/pourquoi-32-go.md`).
+C'est la limite réelle de mon matériel actuel : plus de VRAM permettrait de garder le modèle entièrement sur une carte, sans déporter d'experts en RAM.
 
 ## Les idées qui font la différence
 
@@ -114,12 +114,15 @@ tiennent à distance certains registres, ce qui coupe l'écriture. Le profil `so
 interdits explicites : pas de contenu sexuel impliquant des mineurs, pas de méthode réelle de nuisance
 applicable hors fiction. Un modèle non filtré ne sert à rien sans un cadre ; le cadre, ici, c'est la fiche de rôle.
 
-## Pourquoi une carte de 32 Go
+## Les limites du matériel actuel
 
-La RTX 5080 (16 Go) est prise par les rendus Blender. Avec une R9700 32 Go, le modèle tient **entièrement**
-sur une carte, sans déporter d'experts en RAM, et les deux cartes peuvent travailler en même temps.
-L'alimentation 1000 W suffit déjà. Détails : `docs/pourquoi-32-go.md`.
+La RTX 5080 (16 Go) est prise pendant les rendus Blender. Avec 24 Go au total, le modèle 35B tient,
+mais le très long contexte oblige à déporter des couches d'experts en mémoire système — ce qui coûte
+de la vitesse (33 tok/s à 256k contre 153 à 8k).
 
+C'est une limite honnête, pas une fatalité : elle dit simplement qu'avec plus de mémoire vidéo, le modèle
+tiendrait entièrement sur une carte et la seconde resterait libre pour le rendu. Je documente la mesure,
+je n'invente pas le gain.
 ## Le pilotage : Timon
 
 Toute la partie « agents » a longtemps été pilotée au terminal, profil par profil. Depuis que j'utilise
@@ -149,7 +152,7 @@ scripts/      lancement, contrôle, profils, panneau (PowerShell)
   souls/          copies des fiches prêtes à installer
 panneau/      images de fond et musique du panneau (crédits plus bas)
 exemples/     deux démonstrations : un texte corrigé en trois passes, et un jeu de plateformes jouable
-docs/         architecture, protocole pour un nouveau modèle, accès distant, pourquoi 32 Go
+docs/         architecture, protocole pour un nouveau modèle, accès distant
 ```
 
 ## Réutiliser
@@ -180,7 +183,7 @@ Un dossier honnête dit aussi ce qu'il ne sait pas encore. Voici ce qui est **af
 
 | Affirmation | Statut |
 |---|---|
-| Les gains de la carte 32 Go | **attendus, pas mesurés** — je n'ai pas la carte |
+| Le gain d'une carte plus mémoire | **attendu, pas mesuré** — je n'ai pas la carte |
 | Réveil du PC par Wake-on-LAN | décrit, pas capturé ici |
 | Indexation de la mémoire hwiki | utilisée au quotidien, mais sa configuration n'est pas dans ce dépôt |
 | Le garde-fou de modèle | c'est une **consigne** dans les fiches de rôle, pas un mécanisme de code |
@@ -207,6 +210,7 @@ Les chiffres de ce dépôt sont mes propres mesures, sur mon propre matériel, a
 Aucune clé, aucun mot de passe, aucune adresse IP, aucune adresse de machine, aucun contenu du lore,
 aucune donnée personnelle. Les chemins sont des variables. Le panneau lit son code d'accès depuis
 une variable d'environnement, jamais depuis le dépôt.
+
 
 
 

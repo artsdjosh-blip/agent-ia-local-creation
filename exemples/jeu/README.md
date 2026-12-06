@@ -1,4 +1,6 @@
 # Les jeux — quatre fichiers, quatre démonstrations
+> Tout ceci tourne sur un PC resté à la maison ; les agents ont été lancés et suivis depuis un téléphone
+> ou un autre ordinateur, pas depuis la machine qui travaille.
 
 Ce dossier contient **quatre jeux jouables**, chacun dans **un seul fichier HTML** sans aucune dépendance :
 ouvre le fichier par double-clic, ça fonctionne hors ligne, sans installation ni compte.

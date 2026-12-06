@@ -1,4 +1,6 @@
 # Démonstration : l'agent travaille comme une rédaction
+> Tout ceci tourne sur un PC resté à la maison ; les agents ont été lancés et suivis depuis un téléphone
+> ou un autre ordinateur, pas depuis la machine qui travaille.
 
 Cette démonstration utilise un **univers fictif inventé pour l'occasion** (une ville portuaire,
 des personnages et leurs pouvoirs), sans aucun rapport avec un projet réel.

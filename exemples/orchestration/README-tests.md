@@ -1,4 +1,6 @@
 # Timon — résultats des tests d'orchestration (02/12/2026)
+> Tout ceci tourne sur un PC resté à la maison ; les agents ont été lancés et suivis depuis un téléphone
+> ou un autre ordinateur, pas depuis la machine qui travaille.
 
 > Dossier de preuves pour la candidature ASUS : ce que la chaîne d'agents **Timon** a réellement produit, avec l'orchestrateur, le Kanban et les agents spécialisés.
 

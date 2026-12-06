@@ -1,4 +1,6 @@
 # Captures — comment Timon travaille
+> Tout ceci tourne sur un PC resté à la maison ; les agents ont été lancés et suivis depuis un téléphone
+> ou un autre ordinateur, pas depuis la machine qui travaille.
 
 Ces images sont de vraies captures de la fenêtre Timon prises pendant le test n°3 (trois épisodes en chaîne), le 3 décembre 2026.
 

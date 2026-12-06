@@ -22,3 +22,22 @@ Ce document décrit la méthode ; il ne contient ni adresse, ni clé, ni identif
 Le panneau refuse de démarrer sans la variable d'environnement `PANNEAU_CODE`.
 Elle se définit à la main avant le lancement, ou dans une tâche planifiée qui la pose elle-même.
 Ne jamais écrire le code dans un fichier suivi par git.
+
+## Ce que ça permet concrètement
+
+Le PC reste à la maison, allumé, avec le modèle chargé. Moi, je suis ailleurs :
+
+- **sur le téléphone, dans un parc** : j'ouvre le panneau, je vérifie que le serveur tourne, je change
+  de modèle si besoin, je lance une tâche ;
+- **pendant une pause au travail** : même chose depuis le navigateur du téléphone, ou depuis un autre PC ;
+- **le soir, sur le MacBook** : je relis ce que les agents ont produit dans la journée.
+
+C'est tout l'intérêt de garder le modèle **en local** : la machine qui travaille m'appartient, et je n'ai
+rien à louer à l'heure pour l'utiliser depuis ailleurs.
+
+## Ce qui n'est pas encore prouvé
+
+- Le réveil du PC par Wake-on-LAN est **décrit, pas capturé**. Si le PC est en veille profonde et que le
+  réveil échoue, il faut le rallumer à la main.
+- L'accès distant suppose un compte Tailscale et l'appareil autorisé. Ce n'est pas un service public.
+- Rien de tout cela n'est exposé sur Internet : sans Tailscale, on n'atteint rien.

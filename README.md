@@ -166,13 +166,26 @@ docs/         architecture, protocole pour un nouveau modèle, accès distant, m
 3. Adapter `scripts/config.ps1` (chemins, modèles). Aucun secret n'y figure.
 4. `scripts/creer-profils.ps1` puis `scripts/installer-souls.ps1`, puis `scripts/lancer-profil.ps1 -Profil <nom>`.
 
-## Le panneau sur le téléphone
+## La maison qui travaille pendant que je suis ailleurs
 
-Le panneau (`scripts/panneau-serveur.ps1`) est une petite page web servie par PowerShell : elle
-démarre, arrête ou met en veille le serveur, et change de modèle sans ouvrir de session. Ils sont faits
-pour être utilisés depuis un iPhone ou un MacBook via un VPN privé (Tailscale). Il ne contient aucun
-code d'accès : il le lit depuis `PANNEAU_CODE` ou un fichier local ignoré par git, et garde la
-session par cookie.
+Le PC reste **à la maison**. Il tourne, il charge le modèle, il exécute les agents, il garde mes fichiers.
+Moi, je ne suis pas devant : je pilote depuis **le téléphone, un autre ordinateur, ou le MacBook**.
+
+Concrètement, ce que j'utilise :
+
+- **Depuis un smartphone, dans un parc ou en pause au travail** : le panneau web (page servie par
+  PowerShell) démarre, arrête ou met en veille le serveur, et change de modèle — sans ouvrir de session.
+- **Depuis un autre PC ou un MacBook** : le dashboard et la console des agents, pour lire l'avancement,
+  lancer une tâche ou corriger un brief.
+- **Depuis n'importe où** : tout passe par un réseau privé (Tailscale), rien n'est exposé sur Internet.
+  Pas de port ouvert sur la box, pas de service public.
+
+Ce que ça change : une idée qui me vient en dehors de chez moi ne se perd pas jusqu'au soir. J'ouvre
+le téléphone, je lance la tâche, et le PC travaille pendant que je fais autre chose. Le soir, je relis.
+
+Le détail (ports, clés, reprise après veille) est dans `docs/acces-distant.md`. Le panneau
+(`scripts/panneau-serveur.ps1`) ne contient **aucun code d'accès** : il le lit depuis `PANNEAU_CODE`
+ou un fichier local ignoré par git, et garde la session par cookie.
 
 Les médias (`panneau/`) viennent d'ailleurs que de l'IA :
 
